@@ -151,6 +151,9 @@ main{background:transparent!important}
 body.auth-locked>nav{display:none!important}
 body.auth-locked>main{display:block!important}
 body.auth-locked>main>.panel:not(#settings){display:none!important}
+/* Financial actions stay unavailable until a user has authenticated. */
+body.auth-locked #outlets,body.auth-locked #invoice,body.auth-locked #history,body.auth-locked #companyManagement,body.auth-locked .home-shortcuts,body.auth-locked nav{display:none!important}
+body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 #kmSettingsAuth{padding:14px;background:transparent;border:0;box-shadow:none}
 #kmSettingsAuth label{display:block;margin:10px 0 5px;font-size:13px;font-weight:650}
 #kmSettingsAuth input{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:9px;font:inherit;box-sizing:border-box}
