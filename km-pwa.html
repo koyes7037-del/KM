@@ -75,6 +75,11 @@ body.auth-locked>main{height:calc(var(--km-visible-height,100dvh) - 58px - env(s
 body.auth-locked>#settings{min-height:0}
 body.auth-locked #kmSettingsAuth{margin-bottom:24px}
 body.auth-locked>#settings{min-height:100%;display:block}
+/* Keep the login view compact while signed out: hide non-login Settings content. */
+body.auth-locked #settings>.card:first-child{display:none!important}
+body.auth-locked #kmSettingsAuth>h3,body.auth-locked #kmLoginForm>p{display:none!important}
+body.auth-locked #kmSettingsAuth{margin-top:0;padding-top:8px;padding-bottom:12px}
+body.auth-locked #kmLoginForm{padding-top:0;padding-bottom:8px}
 #kmSettingsAuth{scroll-margin-top:12px;padding-bottom:28px}
 #kmLoginForm{scroll-margin-top:16px;padding-bottom:18px}
 #kmLoginForm label{margin-top:14px}
