@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
         mainView = new WebView(this);
         root.addView(mainView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        mainView.addJavascriptInterface(new InvoicePrintBridge(), "KMAndroid");
         WebSettings settings = mainView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -73,7 +74,6 @@ public class MainActivity extends Activity {
                 popupSettings.setJavaScriptEnabled(true);
                 popupSettings.setDomStorageEnabled(true);
                 popupSettings.setSupportMultipleWindows(false);
-                popup.addJavascriptInterface(new InvoicePrintBridge(popup), "KMAndroid");
                 popup.setWebViewClient(new WebViewClient());
                 popup.setWebChromeClient(new WebChromeClient() {
                     @Override public void onCloseWindow(WebView window) { closePopup(window); }
@@ -91,10 +91,14 @@ public class MainActivity extends Activity {
     }
 
     private final class InvoicePrintBridge {
-        private final WebView target;
-        InvoicePrintBridge(WebView target) { this.target = target; }
         @JavascriptInterface public void saveInvoicePdf(String requestedName) {
-            runOnUiThread(() -> createAndSavePdf(target, requestedName));
+            runOnUiThread(() -> {
+                if (popupViews.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "ইনভয়েস উইন্ডো পাওয়া যায়নি। আবার Details খুলুন।", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                createAndSavePdf(popupViews.get(popupViews.size() - 1), requestedName);
+            });
         }
     }
 
