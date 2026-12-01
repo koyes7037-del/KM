@@ -73,8 +73,17 @@ public class MainActivity extends Activity {
                 popupSettings.setJavaScriptEnabled(true);
                 popupSettings.setDomStorageEnabled(true);
                 popupSettings.setSupportMultipleWindows(false);
-                popup.addJavascriptInterface(new InvoicePrintBridge(popup), "KMAndroid");
-                popup.setWebViewClient(new WebViewClient());
+                popup.setWebViewClient(new WebViewClient() {
+                    @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                        if (url != null && url.startsWith("kmapp://savepdf")) {
+                            Uri request = Uri.parse(url);
+                            String name = request.getQueryParameter("name");
+                            createAndSavePdf(view, name);
+                            return true;
+                        }
+                        return false;
+                    }
+                });
                 popup.setWebChromeClient(new WebChromeClient() {
                     @Override public void onCloseWindow(WebView window) { closePopup(window); }
                 });
