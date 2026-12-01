@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
                 popupSettings.setDomStorageEnabled(true);
                 popupSettings.setSupportMultipleWindows(false);
                 popup.setWebViewClient(new WebViewClient() {
-                    @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                    private boolean handlePdfUrl(WebView view, String url) {
                         if (url != null && url.startsWith("kmapp://savepdf")) {
                             Uri request = Uri.parse(url);
                             String name = request.getQueryParameter("name");
@@ -82,6 +82,15 @@ public class MainActivity extends Activity {
                             return true;
                         }
                         return false;
+                    }
+
+                    @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                        return handlePdfUrl(view, url);
+                    }
+
+                    @Override public boolean shouldOverrideUrlLoading(
+                            WebView view, android.webkit.WebResourceRequest request) {
+                        return handlePdfUrl(view, request.getUrl().toString());
                     }
                 });
                 popup.setWebChromeClient(new WebChromeClient() {
