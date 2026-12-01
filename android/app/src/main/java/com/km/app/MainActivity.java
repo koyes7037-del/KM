@@ -3,8 +3,12 @@ package com.km.app;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.graphics.Color;
-import android.graphics.Picture;
-import android.graphics.pdf.PdfDocument;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintDocumentInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -100,51 +104,95 @@ public class MainActivity extends Activity {
     }
 
     private void createAndSavePdf(WebView source, String requestedName) {
-        if (source == null || source.getParent() == null) return;
+        if (source == null || source.getParent() == null) {
+            Toast.makeText(this, "ইনভয়েস উইন্ডো পাওয়া যায়নি। আবার খুলুন।", Toast.LENGTH_LONG).show();
+            return;
+        }
         String safeName = (requestedName == null ? "Valuation-Invoice" : requestedName)
             .replaceAll("[^a-zA-Z0-9_-]", "-");
         if (safeName.isEmpty()) safeName = "Valuation-Invoice";
         final String fileName = safeName.endsWith(".pdf") ? safeName : safeName + ".pdf";
         Toast.makeText(this, "PDF তৈরি হচ্ছে...", Toast.LENGTH_SHORT).show();
-        try {
-            source.postDelayed(() -> {
-                try {
-                    Picture picture = source.capturePicture();
-                    int contentWidth = picture.getWidth();
-                    int contentHeight = picture.getHeight();
-                    if (contentWidth <= 0 || contentHeight <= 0) throw new Exception("ইনভয়েস খালি");
-                    final int pageWidth = 595;
-                    final int pageHeight = 842;
-                    float scale = (float) pageWidth / (float) contentWidth;
-                    int pageCount = Math.max(1, (int) Math.ceil((contentHeight * scale) / pageHeight));
-                    PdfDocument pdf = new PdfDocument();
-                    for (int pageIndex = 0; pageIndex < pageCount; pageIndex++) {
-                        PdfDocument.PageInfo info = new PdfDocument.PageInfo.Builder(
-                            pageWidth, pageHeight, pageIndex + 1).create();
-                        PdfDocument.Page page = pdf.startPage(info);
-                        page.getCanvas().save();
-                        page.getCanvas().scale(scale, scale);
-                        page.getCanvas().translate(0, -(pageIndex * pageHeight / scale));
-                        picture.draw(page.getCanvas());
-                        page.getCanvas().restore();
-                        pdf.finishPage(page);
-                    }
-                    File temp = new File(getCacheDir(), "invoice-" + System.currentTimeMillis() + ".pdf");
-                    try (FileOutputStream out = new FileOutputStream(temp)) { pdf.writeTo(out); }
-                    pdf.close();
-                    try {
-                        savePdfToDownloads(temp, fileName);
-                    } finally {
-                        //noinspection ResultOfMethodCallIgnored
-                        temp.delete();
-                    }
-                } catch (Exception e) {
-                    Toast.makeText(this, "PDF সেভ হয়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                }
-            }, 500);
-        } catch (Exception e) {
-            Toast.makeText(this, "PDF তৈরি করা যায়নি। আবার চেষ্টা করুন।", Toast.LENGTH_LONG).show();
-        }
+
+        source.postDelayed(() -> {
+            if (source == null || source.getParent() == null) {
+                Toast.makeText(this, "ইনভয়েস উইন্ডো বন্ধ হয়ে গেছে।", Toast.LENGTH_LONG).show();
+                return;
+            }
+            File temp = new File(getCacheDir(), "invoice-" + System.currentTimeMillis() + ".pdf");
+            try {
+                ParcelFileDescriptor descriptor = ParcelFileDescriptor.open(temp,
+                    ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE
+                        | ParcelFileDescriptor.MODE_READ_WRITE);
+                PrintDocumentAdapter adapter = source.createPrintDocumentAdapter("Valuation Invoice");
+                PrintAttributes attributes = new PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                    .setResolution(new PrintAttributes.Resolution("pdf", "PDF", 300, 300))
+                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                    .build();
+                adapter.onLayout(null, attributes, new CancellationSignal(),
+                    new PrintDocumentAdapter.LayoutResultCallback() {
+                        @Override public void onLayoutFinished(PrintDocumentInfo info, boolean changed) {
+                            adapter.onWrite(new PageRange[]{PageRange.ALL_PAGES}, descriptor,
+                                new CancellationSignal(), new PrintDocumentAdapter.WriteResultCallback() {
+                                    private boolean finished;
+                                    private void closeDescriptor() {
+                                        if (finished) return;
+                                        finished = true;
+                                        try { descriptor.close(); } catch (Exception ignored) {}
+                                    }
+                                    @Override public void onWriteFinished(PageRange[] pages) {
+                                        closeDescriptor();
+                                        try {
+                                            if (!temp.exists() || temp.length() < 100) {
+                                                throw new Exception("PDF ফাইল তৈরি হয়নি");
+                                            }
+                                            savePdfToDownloads(temp, fileName);
+                                        } catch (Exception e) {
+                                            Toast.makeText(MainActivity.this,
+                                                "PDF সেভ হয়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                        } finally {
+                                            //noinspection ResultOfMethodCallIgnored
+                                            temp.delete();
+                                        }
+                                    }
+                                    @Override public void onWriteFailed(CharSequence error) {
+                                        closeDescriptor();
+                                        //noinspection ResultOfMethodCallIgnored
+                                        temp.delete();
+                                        Toast.makeText(MainActivity.this,
+                                            "PDF তৈরি ব্যর্থ: " + error, Toast.LENGTH_LONG).show();
+                                    }
+                                    @Override public void onWriteCancelled() {
+                                        closeDescriptor();
+                                        //noinspection ResultOfMethodCallIgnored
+                                        temp.delete();
+                                        Toast.makeText(MainActivity.this,
+                                            "PDF তৈরি বাতিল হয়েছে।", Toast.LENGTH_LONG).show();
+                                    }
+                                });
+                        }
+                        @Override public void onLayoutFailed(CharSequence error) {
+                            try { descriptor.close(); } catch (Exception ignored) {}
+                            //noinspection ResultOfMethodCallIgnored
+                            temp.delete();
+                            Toast.makeText(MainActivity.this,
+                                "ইনভয়েস সাজানো যায়নি: " + error, Toast.LENGTH_LONG).show();
+                        }
+                        @Override public void onLayoutCancelled() {
+                            try { descriptor.close(); } catch (Exception ignored) {}
+                            //noinspection ResultOfMethodCallIgnored
+                            temp.delete();
+                            Toast.makeText(MainActivity.this,
+                                "PDF তৈরি বাতিল হয়েছে।", Toast.LENGTH_LONG).show();
+                        }
+                    }, null);
+            } catch (Exception e) {
+                //noinspection ResultOfMethodCallIgnored
+                temp.delete();
+                Toast.makeText(this, "PDF তৈরি করা যায়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        }, 700);
     }
 
     private void savePdfToDownloads(File source, String fileName) throws Exception {
