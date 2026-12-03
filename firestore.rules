@@ -30,8 +30,7 @@ service cloud.firestore {
     // Each employee maintains their own area and exactly six route names.
     match /employeeProfiles/{uid} {
       allow read: if isAdmin() || (isEmployee() && request.auth.uid == uid);
-      allow create, update: if isEmployee()
-        && request.auth.uid == uid
+      allow create, update: if isAdmin()
         && request.resource.data.uid == uid
         && request.resource.data.name == get(/databases/$(database)/documents/userRoles/$(uid)).data.name
         && request.resource.data.employeeId == get(/databases/$(database)/documents/userRoles/$(uid)).data.employeeId
