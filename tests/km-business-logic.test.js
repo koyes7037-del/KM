@@ -88,6 +88,8 @@ function runFunction(name, extra = {}) {
   };
   const nextInvoiceNo = runFunction('nextInvoiceNo', { db });
   assert.equal(nextInvoiceNo('km'), 'KM-04');
+  db.bills = db.bills.filter(b => b.invoiceNo !== 'KM-03');
+  assert.equal(nextInvoiceNo('km'), 'KM-05', 'Deleted invoices do not cause invoice number reuse');
   const outletPreviousDue = runFunction('outletPreviousDue', {
     db: {
       ...db,
