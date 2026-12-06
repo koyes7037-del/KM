@@ -22,6 +22,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: km-debug-signing-key-v1
+      - name: Ensure stable debug signing key
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          fi
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -43,6 +53,8 @@ jobs:
           }
           console.log('Validated ' + count + ' JavaScript block(s).');
           NODE
+      - name: Test KM business calculations
+        run: node tests/km-business-logic.test.js
       - name: Build debug APK
         run: gradle -p android assembleDebug
       - uses: actions/upload-artifact@v4
