@@ -457,7 +457,7 @@ function showBill(id){
   const discountLabel=x.fixedPrice?'Fixed':([pct?pct+'%':'',fixed?'৳'+fixed+'/pc':''].filter(Boolean).join(' + '));
   const gross=(Number(x.qty)||0)*(Number(x.price)||0);
   const total=Number(x.lineTotal??gross);
-  const unitLabel=String(x.unit??'').trim(); const unitSuffix=unitLabel&&!/^\\d+(?:\\.\\d+)?$/.test(unitLabel)?' <small>'+esc(unitLabel)+'</small>':''; return '<tr><td class="desc"><strong>'+esc(x.name)+'</strong>'+(discountLabel?'<small>'+esc(discountLabel==='Fixed'?'Fixed price — no further discount':('Item discount: '+discountLabel))+'</small>':'')+'</td><td class="num">'+(Number(x.qty)||0)+unitSuffix+'</td><td class="num">'+money(x.price)+'</td><td class="num amount">'+money(total)+'</td></tr>';
+  const unitLabel=String(x.unit??'').trim(); const unitSuffix=unitLabel&&!Number.isFinite(Number(unitLabel))?' <small>'+esc(unitLabel)+'</small>':''; return '<tr><td class="desc"><strong>'+esc(x.name)+'</strong>'+(discountLabel?'<small>'+esc(discountLabel==='Fixed'?'Fixed price — no further discount':('Item discount: '+discountLabel))+'</small>':'')+'</td><td class="num">'+(Number(x.qty)||0)+unitSuffix+'</td><td class="num">'+money(x.price)+'</td><td class="num amount">'+money(total)+'</td></tr>';
  }).join('');
  const previous=Math.max(0,Number(b.previousDue)||0),totalOutstanding=Number(b.totalOutstanding??(previous+Number(b.total||0)));
  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice '+esc(invoiceNo)+'</title><style>'+
