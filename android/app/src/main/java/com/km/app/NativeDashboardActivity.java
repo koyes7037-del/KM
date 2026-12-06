@@ -112,7 +112,6 @@ public class NativeDashboardActivity extends Activity {
             TextView label = text(item[1], 12, true);
             label.setGravity(Gravity.CENTER);
             label.setPadding(dp(2), dp(8), dp(2), 0);
-            tile.addView(icon, new LinearLayout.LayoutParams(-1, -2));
 
             // Keep the tile and layout fixed; only the icon gently floats.
             ObjectAnimator floatIcon = ObjectAnimator.ofFloat(icon, View.TRANSLATION_Y, 0f, -dp(4), 0f);
