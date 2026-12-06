@@ -127,6 +127,14 @@ public class MainActivity extends Activity {
         final String fileName = safeName.endsWith(".pdf") ? safeName : safeName + ".pdf";
         Toast.makeText(this, "PDF তৈরি হচ্ছে...", Toast.LENGTH_SHORT).show();
 
+        // Hide the on-screen Save PDF control while capturing the invoice.
+        source.evaluateJavascript(
+            "(function(){document.body.classList.add('km-pdf-capture');" +
+            "var s=document.getElementById('kmPdfCaptureStyle');" +
+            "if(!s){s=document.createElement('style');s.id='kmPdfCaptureStyle';" +
+            "s.textContent='.actions{display:none!important}';document.head.appendChild(s);}return true;})()",
+            null);
+
         source.postDelayed(() -> {
             File temp = new File(getCacheDir(), "invoice-" + System.currentTimeMillis() + ".pdf");
             PdfDocument pdf = new PdfDocument();
@@ -134,17 +142,16 @@ public class MainActivity extends Activity {
             int oldHeight = source.getHeight();
             try {
                 int contentWidth = oldWidth > 0 ? oldWidth : getResources().getDisplayMetrics().widthPixels;
-                source.measure(
-                    View.MeasureSpec.makeMeasureSpec(contentWidth, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-                int contentHeight = source.getMeasuredHeight();
-                if (contentHeight <= 0) {
-                    contentHeight = (int) (source.getContentHeight() * source.getScale());
-                }
-                if (contentWidth <= 0 || contentHeight <= 0) {
+                int documentHeight = (int) Math.ceil(source.getContentHeight() * source.getScale());
+                if (contentWidth <= 0 || documentHeight <= 0) {
                     throw new Exception("ইনভয়েসের কনটেন্ট পাওয়া যায়নি");
                 }
-                source.layout(0, 0, contentWidth, contentHeight);
+                // Expand the WebView to the full HTML document height, not just the screen viewport.
+                source.measure(
+                    View.MeasureSpec.makeMeasureSpec(contentWidth, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(documentHeight, View.MeasureSpec.EXACTLY));
+                source.layout(0, 0, contentWidth, documentHeight);
+                int contentHeight = documentHeight;
 
                 final int pageWidth = 595;
                 final int pageHeight = 842;
@@ -170,6 +177,10 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "PDF সেভ হয়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
             } finally {
                 pdf.close();
+                source.evaluateJavascript(
+                    "(function(){document.body.classList.remove('km-pdf-capture');" +
+                    "var s=document.getElementById('kmPdfCaptureStyle');if(s)s.remove();return true;})()",
+                    null);
                 if (oldWidth > 0 && oldHeight > 0 && source.getParent() != null) {
                     source.layout(0, 0, oldWidth, oldHeight);
                 }
