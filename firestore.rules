@@ -78,9 +78,23 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Delivery status is changed only by Admin; employee confirmation is disabled.
+    // Employees may submit delivery confirmations only for their assigned profile area/routes.
+    // Admin reviews the confirmation and is the only role that changes invoice delivery status.
     match /deliveryConfirmations/{confirmationId} {
-      allow read, write: if isAdmin();
+      allow create: if isEmployee()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.employee == get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.name
+        && request.resource.data.employeeId == get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.employeeId
+        && request.resource.data.areaName == get(/databases/$(database)/documents/employeeProfiles/$(request.auth.uid)).data.areaName
+        && request.resource.data.route in get(/databases/$(database)/documents/employeeProfiles/$(request.auth.uid)).data.routes
+        && request.resource.data.billId is number
+        && request.resource.data.outletId is number
+        && request.resource.data.invoiceNo is string
+        && request.resource.data.outletName is string
+        && request.resource.data.status == 'Pending Admin Review';
+      allow read: if isAdmin()
+        || (isEmployee() && resource.data.createdBy == request.auth.uid);
+      allow update, delete: if isAdmin();
     }
 
     // Role documents are provisioned by the project owner in Firebase Console.
