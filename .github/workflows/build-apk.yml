@@ -8,6 +8,7 @@ on:
       - 'km-pwa.html'
       - 'android/**'
       - '.github/workflows/build-apk.yml'
+      - 'tests/**'
   workflow_dispatch:
 
 permissions:
