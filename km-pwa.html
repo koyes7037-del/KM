@@ -515,9 +515,10 @@ function renderOperations(){
   document.getElementById('employeeStatsCard').hidden=false;document.getElementById('adminRouteOverview').hidden=false;document.getElementById('adminDeliveryManagement').hidden=false;document.getElementById('adminSkuReturns').hidden=false;
   document.getElementById('employeeOwnAchievement').hidden=true;renderSkuReturnForm();
  }
- var now=new Date(),month=now.getMonth(),year=now.getFullYear(),employeeSales=new Map(),routeSales=new Map(),routeOutlets=new Map();
+ var now=new Date(),month=now.getMonth(),year=now.getFullYear(),employeeSales=new Map(),routeSales=new Map(),routeOutlets=new Map(),outletRoutes=new Map();
+ db.outlets.forEach(function(o){outletRoutes.set(String(o.id),String(o.route||''));});
  db.bills.forEach(function(b){
-  var total=num(b.total),routeKey=String((db.outlets.find(function(o){return Number(o.id)===Number(b.outletId)})||{}).route||'');
+  var total=num(b.total),routeKey=outletRoutes.get(String(b.outletId))||'';
   routeSales.set(routeKey,(routeSales.get(routeKey)||0)+total);
   if(b.deliveryStatus==='Delivered'&&b.employee){
    var dt=new Date(b.deliveredAt||b.date);
