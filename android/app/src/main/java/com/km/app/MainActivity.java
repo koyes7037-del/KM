@@ -2,6 +2,8 @@ package com.km.app;
 
 import android.app.Activity;
 import android.content.ContentValues;
+import android.content.Context;
+import android.print.PrintManager;
 import android.graphics.Color;
 import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
@@ -130,87 +132,27 @@ public class MainActivity extends Activity {
         String safeName = (requestedName == null ? "KM-Invoice" : requestedName)
             .replaceAll("[^a-zA-Z0-9_-]", "-");
         if (safeName.isEmpty()) safeName = "KM-Invoice";
-        final String fileName = safeName.endsWith(".pdf") ? safeName : safeName + ".pdf";
-        Toast.makeText(this, "A4 PDF তৈরি হচ্ছে...", Toast.LENGTH_SHORT).show();
+        final String jobName = safeName.endsWith(".pdf")
+            ? safeName.substring(0, safeName.length() - 4) : safeName;
 
-        // Use Android's native WebView print pipeline. It paginates the HTML as A4
-        // instead of stretching a phone screenshot across manually-created pages.
-        source.postDelayed(() -> {
-            File temp = new File(getCacheDir(), "invoice-" + System.currentTimeMillis() + ".pdf");
-            ParcelFileDescriptor descriptor = null;
-            try {
-                descriptor = ParcelFileDescriptor.open(temp,
-                    ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE |
-                    ParcelFileDescriptor.MODE_READ_WRITE);
-                final ParcelFileDescriptor output = descriptor;
-                PrintDocumentAdapter adapter = source.createPrintDocumentAdapter(fileName);
-                PrintAttributes attributes = new PrintAttributes.Builder()
-                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                    .setResolution(new PrintAttributes.Resolution("km-pdf", "KM PDF", 300, 300))
-                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                    .build();
+        try {
+            PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+            if (printManager == null) throw new Exception("Android Print Service পাওয়া যায়নি");
 
-                adapter.onLayout(null, attributes, new CancellationSignal(),
-                    new PrintDocumentAdapter.LayoutResultCallback() {
-                        @Override public void onLayoutFinished(PrintDocumentInfo info, boolean changed) {
-                            adapter.onWrite(new PageRange[]{PageRange.ALL_PAGES}, output,
-                                new CancellationSignal(), new PrintDocumentAdapter.WriteResultCallback() {
-                                    @Override public void onWriteFinished(PageRange[] pages) {
-                                        try {
-                                            output.close();
-                                            savePdfToDownloads(temp, fileName);
-                                        } catch (Exception e) {
-                                            Toast.makeText(MainActivity.this,
-                                                "PDF সেভ হয়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                                        } finally {
-                                            //noinspection ResultOfMethodCallIgnored
-                                            temp.delete();
-                                        }
-                                    }
+            PrintAttributes attributes = new PrintAttributes.Builder()
+                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .setResolution(new PrintAttributes.Resolution("km-pdf", "KM PDF", 300, 300))
+                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                .build();
 
-                                    @Override public void onWriteFailed(CharSequence error) {
-                                        try { output.close(); } catch (Exception ignored) {}
-                                        Toast.makeText(MainActivity.this,
-                                            "PDF তৈরি করা যায়নি: " + error, Toast.LENGTH_LONG).show();
-                                        //noinspection ResultOfMethodCallIgnored
-                                        temp.delete();
-                                    }
-
-                                    @Override public void onWriteCancelled() {
-                                        try { output.close(); } catch (Exception ignored) {}
-                                        Toast.makeText(MainActivity.this,
-                                            "PDF তৈরি বাতিল হয়েছে।", Toast.LENGTH_LONG).show();
-                                        //noinspection ResultOfMethodCallIgnored
-                                        temp.delete();
-                                    }
-                                });
-                        }
-
-                        @Override public void onLayoutFailed(CharSequence error) {
-                            try { output.close(); } catch (Exception ignored) {}
-                            Toast.makeText(MainActivity.this,
-                                "A4 লেআউট তৈরি হয়নি: " + error, Toast.LENGTH_LONG).show();
-                            //noinspection ResultOfMethodCallIgnored
-                            temp.delete();
-                        }
-
-                        @Override public void onLayoutCancelled() {
-                            try { output.close(); } catch (Exception ignored) {}
-                            Toast.makeText(MainActivity.this,
-                                "PDF লেআউট বাতিল হয়েছে।", Toast.LENGTH_LONG).show();
-                            //noinspection ResultOfMethodCallIgnored
-                            temp.delete();
-                        }
-                    }, null);
-            } catch (Exception e) {
-                if (descriptor != null) {
-                    try { descriptor.close(); } catch (Exception ignored) {}
-                }
-                Toast.makeText(this, "PDF সেভ হয়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                //noinspection ResultOfMethodCallIgnored
-                temp.delete();
-            }
-        }, 500);
+            // Android's print service performs the pagination and offers "Save as PDF".
+            // This is the supported WebView PDF export path and avoids screenshot slicing.
+            PrintDocumentAdapter adapter = source.createPrintDocumentAdapter(jobName);
+            printManager.print(jobName, adapter, attributes);
+        } catch (Exception e) {
+            Toast.makeText(this, "PDF প্রিন্ট চালু হয়নি: " + e.getMessage(),
+                Toast.LENGTH_LONG).show();
+        }
     }
 
     private void savePdfToDownloads(File source, String fileName) throws Exception {
