@@ -9,6 +9,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Message;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintDocumentInfo;
+import android.print.PageRange;
 import android.provider.MediaStore;
 import android.view.View;
 import android.view.ViewGroup;
@@ -121,73 +127,90 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "ইনভয়েস উইন্ডো পাওয়া যায়নি। আবার খুলুন।", Toast.LENGTH_LONG).show();
             return;
         }
-        String safeName = (requestedName == null ? "Valuation-Invoice" : requestedName)
+        String safeName = (requestedName == null ? "KM-Invoice" : requestedName)
             .replaceAll("[^a-zA-Z0-9_-]", "-");
-        if (safeName.isEmpty()) safeName = "Valuation-Invoice";
+        if (safeName.isEmpty()) safeName = "KM-Invoice";
         final String fileName = safeName.endsWith(".pdf") ? safeName : safeName + ".pdf";
-        Toast.makeText(this, "PDF তৈরি হচ্ছে...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "A4 PDF তৈরি হচ্ছে...", Toast.LENGTH_SHORT).show();
 
-        // Hide the on-screen Save PDF control while capturing the invoice.
-        source.evaluateJavascript(
-            "(function(){document.body.classList.add('km-pdf-capture');" +
-            "var s=document.getElementById('kmPdfCaptureStyle');" +
-            "if(!s){s=document.createElement('style');s.id='kmPdfCaptureStyle';" +
-            "s.textContent='.actions{display:none!important}';document.head.appendChild(s);}return true;})()",
-            null);
-
+        // Use Android's native WebView print pipeline. It paginates the HTML as A4
+        // instead of stretching a phone screenshot across manually-created pages.
         source.postDelayed(() -> {
             File temp = new File(getCacheDir(), "invoice-" + System.currentTimeMillis() + ".pdf");
-            PdfDocument pdf = new PdfDocument();
-            int oldWidth = source.getWidth();
-            int oldHeight = source.getHeight();
+            ParcelFileDescriptor descriptor = null;
             try {
-                int contentWidth = oldWidth > 0 ? oldWidth : getResources().getDisplayMetrics().widthPixels;
-                int documentHeight = (int) Math.ceil(source.getContentHeight() * source.getScale());
-                if (contentWidth <= 0 || documentHeight <= 0) {
-                    throw new Exception("ইনভয়েসের কনটেন্ট পাওয়া যায়নি");
-                }
-                // Expand the WebView to the full HTML document height, not just the screen viewport.
-                source.measure(
-                    View.MeasureSpec.makeMeasureSpec(contentWidth, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(documentHeight, View.MeasureSpec.EXACTLY));
-                source.layout(0, 0, contentWidth, documentHeight);
-                int contentHeight = documentHeight;
+                descriptor = ParcelFileDescriptor.open(temp,
+                    ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE |
+                    ParcelFileDescriptor.MODE_READ_WRITE);
+                final ParcelFileDescriptor output = descriptor;
+                PrintDocumentAdapter adapter = source.createPrintDocumentAdapter(fileName);
+                PrintAttributes attributes = new PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                    .setResolution(new PrintAttributes.Resolution("km-pdf", "KM PDF", 300, 300))
+                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                    .build();
 
-                final int pageWidth = 595;
-                final int pageHeight = 842;
-                float scale = (float) pageWidth / contentWidth;
-                int pageCount = Math.max(1, (int) Math.ceil((contentHeight * scale) / pageHeight));
-                for (int pageIndex = 0; pageIndex < pageCount; pageIndex++) {
-                    PdfDocument.PageInfo info = new PdfDocument.PageInfo.Builder(
-                        pageWidth, pageHeight, pageIndex + 1).create();
-                    PdfDocument.Page page = pdf.startPage(info);
-                    android.graphics.Canvas canvas = page.getCanvas();
-                    canvas.save();
-                    canvas.scale(scale, scale);
-                    canvas.translate(0, -(pageIndex * pageHeight / scale));
-                    source.draw(canvas);
-                    canvas.restore();
-                    pdf.finishPage(page);
-                }
-                try (FileOutputStream out = new FileOutputStream(temp)) {
-                    pdf.writeTo(out);
-                }
-                savePdfToDownloads(temp, fileName);
+                adapter.onLayout(null, attributes, new CancellationSignal(),
+                    new PrintDocumentAdapter.LayoutResultCallback() {
+                        @Override public void onLayoutFinished(PrintDocumentInfo info, boolean changed) {
+                            adapter.onWrite(new PageRange[]{PageRange.ALL_PAGES}, output,
+                                new CancellationSignal(), new PrintDocumentAdapter.WriteResultCallback() {
+                                    @Override public void onWriteFinished(PageRange[] pages) {
+                                        try {
+                                            output.close();
+                                            savePdfToDownloads(temp, fileName);
+                                        } catch (Exception e) {
+                                            Toast.makeText(MainActivity.this,
+                                                "PDF সেভ হয়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                        } finally {
+                                            //noinspection ResultOfMethodCallIgnored
+                                            temp.delete();
+                                        }
+                                    }
+
+                                    @Override public void onWriteFailed(CharSequence error) {
+                                        try { output.close(); } catch (Exception ignored) {}
+                                        Toast.makeText(MainActivity.this,
+                                            "PDF তৈরি করা যায়নি: " + error, Toast.LENGTH_LONG).show();
+                                        //noinspection ResultOfMethodCallIgnored
+                                        temp.delete();
+                                    }
+
+                                    @Override public void onWriteCancelled() {
+                                        try { output.close(); } catch (Exception ignored) {}
+                                        Toast.makeText(MainActivity.this,
+                                            "PDF তৈরি বাতিল হয়েছে।", Toast.LENGTH_LONG).show();
+                                        //noinspection ResultOfMethodCallIgnored
+                                        temp.delete();
+                                    }
+                                });
+                        }
+
+                        @Override public void onLayoutFailed(CharSequence error) {
+                            try { output.close(); } catch (Exception ignored) {}
+                            Toast.makeText(MainActivity.this,
+                                "A4 লেআউট তৈরি হয়নি: " + error, Toast.LENGTH_LONG).show();
+                            //noinspection ResultOfMethodCallIgnored
+                            temp.delete();
+                        }
+
+                        @Override public void onLayoutCancelled() {
+                            try { output.close(); } catch (Exception ignored) {}
+                            Toast.makeText(MainActivity.this,
+                                "PDF লেআউট বাতিল হয়েছে।", Toast.LENGTH_LONG).show();
+                            //noinspection ResultOfMethodCallIgnored
+                            temp.delete();
+                        }
+                    }, null);
             } catch (Exception e) {
-                Toast.makeText(this, "PDF সেভ হয়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            } finally {
-                pdf.close();
-                source.evaluateJavascript(
-                    "(function(){document.body.classList.remove('km-pdf-capture');" +
-                    "var s=document.getElementById('kmPdfCaptureStyle');if(s)s.remove();return true;})()",
-                    null);
-                if (oldWidth > 0 && oldHeight > 0 && source.getParent() != null) {
-                    source.layout(0, 0, oldWidth, oldHeight);
+                if (descriptor != null) {
+                    try { descriptor.close(); } catch (Exception ignored) {}
                 }
+                Toast.makeText(this, "PDF সেভ হয়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 //noinspection ResultOfMethodCallIgnored
                 temp.delete();
             }
-        }, 700);
+        }, 500);
     }
 
     private void savePdfToDownloads(File source, String fileName) throws Exception {
