@@ -48,7 +48,8 @@ function runFunction(name, extra = {}) {
       { outletId: 7, type: 'Payment Received', amount: -7000, date: '2026-12-20T10:00:00Z' }
     ]
   };
-  const slabSalesProgress = runFunction('slabSalesProgress', { db });
+  const calculateSlabSalesProgress = runFunction('calculateSlabSalesProgress', { db });
+  const slabSalesProgress = runFunction('slabSalesProgress', { db, calculateSlabSalesProgress });
   const progress = slabSalesProgress({ outletId: 7, startDate: '2026-12-01', endDate: '2026-12-10', progress: 0 });
   assert.equal(progress, 7000, 'Slab counts delivered sales and received payments only inside the slab dates');
   assert.equal(slabSalesProgress({ outletId: 7, progress: 123 }), 123, 'Legacy slabs retain saved progress');
