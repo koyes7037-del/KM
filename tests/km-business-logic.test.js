@@ -30,6 +30,7 @@ const num = value => {
 function runFunction(name, extra = {}) {
   const context = { num, Math, Date, Number, String, Array, Set, Map, ...extra };
   vm.createContext(context);
+  if (name === 'slabSalesProgress' || name === 'finalizeExpiredSlabs') vm.runInContext(extractFunction('calculateSlabSalesProgress'), context);
   const fn = extractFunction(name);
   vm.runInContext(fn + ';globalThis.__testFn = ' + name + ';', context);
   return context.__testFn;
