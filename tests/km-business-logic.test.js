@@ -56,7 +56,8 @@ function runFunction(name, extra = {}) {
   assert.equal(slabSalesProgress(frozen), 6200, 'Finalized slab progress is read from its immutable snapshot');
   const expiredDb = { slabs: [{ id: 1, outletId: 7, startDate: '2026-12-01', endDate: '2026-12-06', target: 6000 }], bills: db.bills, ledger: db.ledger };
   const storage = { setItem() {} };
-  const finalize = runFunction('finalizeExpiredSlabs', { db: expiredDb, localStorage: storage, KEY: 'test', kmCurrentRole: null, kmApplyingRemote: false, kmCloudSaveQueue: Promise.resolve(), kmSaveSharedData: async()=>{}, kmSetSyncStatus:()=>{} });
+  const calculate = runFunction('calculateSlabSalesProgress', { db: expiredDb });
+  const finalize = runFunction('finalizeExpiredSlabs', { db: expiredDb, calculateSlabSalesProgress: calculate, localStorage: storage, KEY: 'test', kmCurrentRole: null, kmApplyingRemote: false, kmCloudSaveQueue: Promise.resolve(), kmSaveSharedData: async()=>{}, kmSetSyncStatus:()=>{} });
   finalize();
   assert.equal(expiredDb.slabs[0].finalized, true, 'Expired slabs are automatically finalized');
   assert.equal(expiredDb.slabs[0].result, 'Successful', 'Expired slab result is saved as successful or failed');
