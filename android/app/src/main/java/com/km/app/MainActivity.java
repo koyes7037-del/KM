@@ -45,9 +45,9 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         Window window = getWindow();
-        window.setStatusBarColor(Color.rgb(238, 238, 239));
-        window.setNavigationBarColor(Color.rgb(238, 238, 239));
-        int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        window.setStatusBarColor(Color.rgb(23, 59, 95));
+        window.setNavigationBarColor(Color.rgb(241, 244, 248));
+        int flags = 0;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         window.getDecorView().setSystemUiVisibility(flags);
 
