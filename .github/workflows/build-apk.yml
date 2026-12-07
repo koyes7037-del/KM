@@ -36,10 +36,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Copy KM app into Android assets
+      - name: Bundle Firebase SDK and KM app for offline startup
         run: |
           mkdir -p android/app/src/main/assets
+          for sdk in firebase-app-compat.js firebase-auth-compat.js firebase-firestore-compat.js; do
+            curl --retry 3 --retry-delay 2 -fsSL "https://www.gstatic.com/firebasejs/10.14.1/$sdk" -o "android/app/src/main/assets/$sdk"
+          done
           cp km-pwa.html android/app/src/main/assets/km-pwa.html
+          sed -i 's#https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js#firebase-app-compat.js#g' android/app/src/main/assets/km-pwa.html
+          sed -i 's#https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js#firebase-auth-compat.js#g' android/app/src/main/assets/km-pwa.html
+          sed -i 's#https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js#firebase-firestore-compat.js#g' android/app/src/main/assets/km-pwa.html
       - name: Validate embedded JavaScript
         run: |
           node - <<'NODE'
