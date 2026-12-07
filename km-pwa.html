@@ -227,6 +227,7 @@ body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 <label>Prepared By</label><select id="employee"><option>Admin</option></select>
 <label for="billProductSearch">পণ্য খুঁজুন (নাম / কোড)</label><input id="billProductSearch" type="search" placeholder="পণ্যের নাম বা কোড লিখুন…" autocomplete="off"><div class="row"><div><label>Product</label><select id="billProduct"></select><small id="billProductSearchCount" class="muted">পণ্য নির্বাচন করুন</small></div><div><label>Quantity</label><input id="billQty" type="number" min="0.01" step="0.01" value="1"></div></div>
 <button class="secondary" onclick="addLine()">Add to Invoice</button>
+<div class="card" style="padding:10px;margin-top:10px"><h3>অন্যান্য পণ্য যোগ করুন</h3><small class="muted">তালিকায় নেই এমন পণ্য মেমোতে যোগ করুন। এটি পণ্যের মূল তালিকা বা স্টকে যোগ হবে না।</small><label for="customBillProductName">পণ্যের নাম</label><input id="customBillProductName" placeholder="পণ্যের নাম লিখুন"><div class="row"><div><label for="customBillProductQty">পরিমাণ</label><input id="customBillProductQty" type="number" min="0.01" step="0.01" value="1"></div><div><label for="customBillProductPrice">একক দাম (BDT)</label><input id="customBillProductPrice" type="number" min="0" step="0.01" placeholder="দাম লিখুন"></div></div><button class="secondary" type="button" onclick="addCustomBillLine()">অন্যান্য পণ্য মেমোতে যোগ করুন</button></div>
 <div id="billLines" class="item muted">No products added to invoice.</div>
 <label>Additional Charge (BDT)</label><input id="extra" type="number" min="0" value="0">
 <div class="card" style="padding:10px;margin-top:10px"><h3>Invoice Discount</h3><div class="row"><div><label>Discount (%)</label><input id="billDiscountPct" type="number" min="0" max="100" step="0.01" value="0"></div><div><label>Or Discount (BDT)</label><input id="billDiscountAmt" type="number" min="0" step="0.01" value="0"></div></div><small class="muted">Percentage and fixed discounts are both applied if entered.</small></div>
@@ -324,6 +325,18 @@ function addLine(){if(!kmRequireRole('admin'))return;
  if(old){ old.qty=q; old.price=price; old.name=p.name; old.unit=p.unit||''; }
  else { cart.push({id:productId,name:p.name,price,qty:q,unit:p.unit||'',discountPct:0,discountFixed:0,fixedPrice:false}); }
  qtyInput.value='1';
+ renderCart();
+}
+function addCustomBillLine(){if(!kmRequireRole('admin'))return;
+ const nameInput=document.getElementById('customBillProductName');
+ const qtyInput=document.getElementById('customBillProductQty');
+ const priceInput=document.getElementById('customBillProductPrice');
+ const name=(nameInput.value||'').trim(),qty=Number(qtyInput.value),price=Number(priceInput.value);
+ if(!name){alert('পণ্যের নাম লিখুন।');nameInput.focus();return;}
+ if(!Number.isFinite(qty)||qty<=0){alert('সঠিক পরিমাণ লিখুন।');qtyInput.focus();return;}
+ if(!Number.isFinite(price)||price<0||priceInput.value===''){alert('সঠিক একক দাম লিখুন।');priceInput.focus();return;}
+ cart.push({id:-Date.now()-Math.floor(Math.random()*100000),name,price,qty,unit:'',discountPct:0,discountFixed:0,fixedPrice:false,custom:true});
+ nameInput.value='';qtyInput.value='1';priceInput.value='';
  renderCart();
 }
 function updateLineDiscount(id,field,value){
