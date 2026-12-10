@@ -207,8 +207,11 @@ button.secondary{border-radius:11px!important}
 html,body{background:var(--km-bg)!important;color:var(--km-ink)!important}
 body{font-family:Inter,system-ui,-apple-system,"Noto Sans Bengali",Arial,sans-serif!important;letter-spacing:.05px}
 .km-product-suggestions{display:grid;gap:5px;margin:-2px 0 10px;max-height:230px;overflow:auto}
-.km-suggestion{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:#fff;border:1px solid #dce6ef;border-radius:10px;padding:10px 12px;color:#23364b}
-.km-suggestion span{font-size:12px;color:#63758a;white-space:nowrap}
+.km-product-suggestions{position:relative;z-index:30;display:grid;gap:7px;margin:9px 0 13px;padding:3px;max-height:260px;overflow-y:auto;overscroll-behavior:contain;background:#22262c;border:1px solid #454b54;border-radius:13px;box-shadow:0 8px 20px #0005}
+.km-suggestion{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:linear-gradient(145deg,#30353c,#272c32)!important;border:1px solid #4a515a!important;border-radius:10px;padding:12px 13px;color:#f1eee7!important;min-height:54px;line-height:1.35;white-space:normal}
+.km-suggestion b{color:#f1eee7!important;font-size:14px;font-weight:650}
+.km-suggestion span{font-size:12px;color:#d0c29b!important;white-space:nowrap;flex:0 0 auto}
+.km-suggestion:active{background:#3b4149!important;border-color:#c9b477!important}
 
 header{position:relative!important;top:0!important;background:linear-gradient(115deg,#142f4b 0%,#1d5278 68%,#159b98 100%)!important;padding:calc(13px + env(safe-area-inset-top)) 16px 15px!important;box-shadow:0 7px 22px #153c5d22!important}
 .km-header-inner{max-width:900px;margin:auto;display:flex;align-items:center;gap:11px}
