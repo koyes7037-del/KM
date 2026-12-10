@@ -1,5 +1,5 @@
 name: Build KM APK
-# Build the Valuation Android APK for main and native migration branches
+# Build the KM Android APK for main and native migration branches
 
 on:
   push:
