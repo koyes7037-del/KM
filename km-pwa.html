@@ -179,6 +179,10 @@ label{color:#405267!important}
 :root{--km-navy:#173b5f;--km-blue:#245f88;--km-teal:#159b98;--km-bg:#f2f5f9;--km-card:#fff;--km-line:#e1e8f0;--km-ink:#1c2b3b;--km-muted:#718096}
 html,body{background:var(--km-bg)!important;color:var(--km-ink)!important}
 body{font-family:Inter,system-ui,-apple-system,"Noto Sans Bengali",Arial,sans-serif!important;letter-spacing:.05px}
+.km-product-suggestions{display:grid;gap:5px;margin:-2px 0 10px;max-height:230px;overflow:auto}
+.km-suggestion{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:#fff;border:1px solid #dce6ef;border-radius:10px;padding:10px 12px;color:#23364b}
+.km-suggestion span{font-size:12px;color:#63758a;white-space:nowrap}
+
 header{position:relative!important;top:0!important;background:linear-gradient(115deg,#142f4b 0%,#1d5278 68%,#159b98 100%)!important;padding:calc(13px + env(safe-area-inset-top)) 16px 15px!important;box-shadow:0 7px 22px #153c5d22!important}
 .km-header-inner{max-width:900px;margin:auto;display:flex;align-items:center;gap:11px}
 .km-header-mark{width:43px;height:43px;flex:0 0 43px;border-radius:14px;background:#ffffff20;border:1px solid #ffffff45;display:grid;place-items:center;color:white;font-size:15px;font-weight:950;letter-spacing:1px;box-shadow:inset 0 1px 0 #ffffff30}
@@ -305,8 +309,8 @@ body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 <section id="home" class="panel active">
 <div class="card dashboard-card"><div class="dashboard-brand"><div class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-chart"></use></svg></div><div><h2>KM</h2><p>স্মার্ট হোলসেল ও হিসাব ব্যবস্থাপনা</p></div></div><div class="home-shortcuts">
 <button class="shortcut" onclick="tab('invoice')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-receipt"></use></svg></span><span>নতুন বিল</span></button>
-<button class="shortcut" onclick="tab('history')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-file"></use></svg></span><span>বিলের তালিকা</span></button>
-<button class="shortcut" onclick="tab('history')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-chart"></use></svg></span><span>বিক্রির রিপোর্ট</span></button>
+<button class="shortcut" onclick="tab('history')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-chart"></use></svg></span><span>Sales</span></button>
+<button class="shortcut" onclick="tab('outletDirectory')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-store"></use></svg></span><span>Outlet List</span></button>
 <button class="shortcut" onclick="tab('outlets')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-target"></use></svg></span><span>বকেয়া ও জমা</span></button>
 <button class="shortcut" onclick="tab('slabs')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-gift"></use></svg></span><span>স্লাবের হিসাব</span></button>
 <button class="shortcut" onclick="tab('products')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-box"></use></svg></span><span>MRP এডিট</span></button>
@@ -323,7 +327,8 @@ body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 <section id="outlets" class="panel"><div class="card"><h2>বকেয়া ও জমা • পার্টি ব্যবস্থাপনা</h2><p class="muted">এখান থেকেই নতুন পার্টি/দোকান যোগ করুন এবং পার্টির তালিকা ও হিসাব দেখুন।</p><h3>নতুন পার্টি / আউটলেট এন্ট্রি</h3>
 <label>Store Name *</label><input id="outName" placeholder="Store Name"><label>Proprietor Name *</label><input id="outOwner" placeholder="Proprietor Name">
 <label>Phone Number</label><input id="outPhone"><label>Address</label><input id="outAddress"><div id="employeeOutletRouteWrap" hidden><label>নিজের রুট নির্বাচন</label><select id="employeeOutletRoute"></select></div><label>Route (Optional)</label><select id="outRoute" onchange="toggleOtherRoute()"><option value="">None / No Route</option><option value="1">Route 1</option><option value="2">Route 2</option><option value="3">Route 3</option><option value="4">Route 4</option><option value="5">Route 5</option><option value="6">Route 6</option><option value="other">Other (Optional)</option></select><div id="otherRouteWrap" style="display:none"><label>Other Route Name</label><input id="otherRouteName" placeholder="Enter route name (optional)"></div><label>Entered By (Optional)</label><select id="outEnteredBy"><option value="">Select Employee / Admin</option><option value="Admin">Admin</option></select>
-<button class="primary" onclick="addOutlet()">Save Outlet</button></div><div class="card"><h3>পার্টি তালিকা</h3><div id="outletList"></div></div><div class="card" id="employeeOutletRequestCard"><h2>Employee-এর নতুন দোকানের অনুরোধ</h2><div id="employeeOutletRequests"></div></div></section>
+<button class="primary" onclick="addOutlet()">Save Outlet</button></div><div class="card" id="employeeOutletRequestCard"><h2>Employee-এর নতুন দোকানের অনুরোধ</h2><div id="employeeOutletRequests"></div></div></section>
+<section id="outletDirectory" class="panel"><div class="card"><h2>Outlet List • আউটলেট তালিকা</h2><p class="muted">সব আউটলেট, মালিক, যোগাযোগ ও রুটের তথ্য।</p><div id="outletList"></div></div></section>
 <section id="slabs" class="panel"><div class="card"><h2>Set Gift Slab</h2>
 <label>Outlet</label><select id="slabOutlet"></select><label>Slab Start Date</label><input id="slabStartDate" type="date"><label>Slab End Date</label><input id="slabEndDate" type="date"><label>Slab Target Amount (BDT)</label><input id="slabTarget" type="number" min="1">
 <label>Gift Name</label><input id="slabGiftName" placeholder="e.g. Rice Cooker"><label>Gift Value (BDT)</label><input id="slabGift" type="number" min="0"><button class="primary" id="slabSaveButton" onclick="saveSlab()">Create New Slab</button> <button class="secondary" id="slabCancelButton" onclick="cancelSlabEdit()" hidden>Cancel Edit</button></div>
@@ -361,7 +366,7 @@ body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 <label>Company *</label><select id="billCompany" onchange="updateAccountSummary()"></select>
 <label>Select Outlet *</label><select id="billOutlet"></select><label>Proprietor Name *</label><div id="billOwner" class="item muted">Proprietor name appears after selecting an outlet</div>
 <label>Prepared By</label><select id="employee"><option>Admin</option></select>
-<label for="billProductSearch">পণ্য খুঁজুন (নাম / কোড)</label><input id="billProductSearch" type="search" placeholder="পণ্যের নাম বা কোড লিখুন…" autocomplete="off"><div class="row"><div><label>Product</label><select id="billProduct"></select><small id="billProductSearchCount" class="muted">পণ্য নির্বাচন করুন</small></div><div><label>Quantity</label><input id="billQty" type="number" min="0.01" step="0.01" value="1"></div></div>
+<label for="billProductSearch">পণ্য খুঁজুন (নাম / কোড)</label><input id="billProductSearch" type="search" placeholder="পণ্যের নাম বা কোড লিখুন…" autocomplete="off"><div id="billProductSuggestions" class="km-product-suggestions" hidden></div><div class="row"><div><label>Product</label><select id="billProduct"></select><small id="billProductSearchCount" class="muted">পণ্য নির্বাচন করুন</small></div><div><label>Quantity</label><input id="billQty" type="number" min="0.01" step="0.01" value="1"></div></div>
 <button class="secondary" onclick="addLine()">Add to Invoice</button>
 <div class="card" style="padding:10px;margin-top:10px"><h3>অন্যান্য পণ্য যোগ করুন</h3><small class="muted">তালিকায় নেই এমন পণ্য মেমোতে যোগ করুন। এটি পণ্যের মূল তালিকা বা স্টকে যোগ হবে না।</small><label for="customBillProductName">পণ্যের নাম</label><input id="customBillProductName" placeholder="পণ্যের নাম লিখুন"><div class="row"><div><label for="customBillProductQty">পরিমাণ</label><input id="customBillProductQty" type="number" min="0.01" step="0.01" value="1"></div><div><label for="customBillProductPrice">একক দাম (BDT)</label><input id="customBillProductPrice" type="number" min="0" step="0.01" placeholder="দাম লিখুন"></div></div><button class="secondary" type="button" onclick="addCustomBillLine()">অন্যান্য পণ্য মেমোতে যোগ করুন</button></div>
 <div id="billLines" class="item muted">No products added to invoice.</div>
@@ -372,7 +377,7 @@ body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 <div class="row"><button class="secondary" onclick="previewRoughEstimate()">রাফ হিসাব দেখুন</button><button class="primary" onclick="saveBill()">Save Invoice</button></div>
 </div>
 </section>
-<section id="history" class="panel"><div class="card"><h2>Invoice History</h2><div id="billList" class="muted">No invoices yet.</div></div></section>
+<section id="history" class="panel"><div class="card"><h2>Sales • বিক্রি</h2><p class="muted">বিলের তালিকা ও নির্দিষ্ট সময়ের বিক্রি রিপোর্ট একই জায়গায়।</p><div class="row"><div><label>শুরুর তারিখ</label><input id="salesFrom" type="date"></div><div><label>শেষ তারিখ</label><input id="salesTo" type="date"></div></div><button class="secondary" type="button" onclick="renderSalesReport()">রিপোর্ট দেখুন</button><div id="salesReport" class="item"></div></div><div class="card"><h2>বিলের তালিকা</h2><div id="billList" class="muted">No invoices yet.</div></div></section>
 <section id="dealerReport" class="panel">
 <div class="card"><h2>Dealer Purchase Report</h2><p class="muted">Dealer-wise product receiving and purchase totals from cloud records.</p><button class="secondary" onclick="loadDealerPurchaseReport()">Refresh Report</button><div id="dealerPurchaseReport" class="muted">Open this report to load dealer records.</div></div>
 </section>
@@ -405,7 +410,7 @@ const money=n=>'৳'+num(n).toLocaleString('en-BD',{minimumFractionDigits:0,maxi
 function kmSetSyncStatus(message,isError=false){const el=document.getElementById('kmSyncStatus');if(el){el.textContent=message;el.style.color=isError?'#b42318':'#526257';}const dashboard=document.getElementById('kmDashboardSync');if(dashboard)dashboard.textContent=message;}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render();renderOperations();applyLanguage();if(kmCurrentRole==='admin'&&!kmApplyingRemote){if(!navigator.onLine){localStorage.setItem('km_offline_pending_admin','1');kmSetSyncStatus('Offline • saved on device',true);return;}kmSetSyncStatus('Saving…');kmCloudSaveQueue=kmCloudSaveQueue.catch(()=>{}).then(()=>kmSaveSharedData()).then(()=>{localStorage.removeItem('km_offline_pending_admin');kmSetSyncStatus('Cloud synced');}).catch(e=>{localStorage.setItem('km_offline_pending_admin','1');kmSetSyncStatus('Sync failed — saved on device',true);console.error('KM cloud save failed',e);});}}
 let kmCurrentTab='home';
-function tab(id,fromHistory=false){if(id==='dealerReport'&&kmCurrentRole!=='admin'){alert('Admin access required.');return;}if(kmCurrentRole==='employee'&&!['home','outlets','orders','operations'].includes(id)){alert('Admin access required.');return;}if(kmCurrentRole==='dealer'&&!['home','products'].includes(id)){alert('এই মডিউলটি Dealer-এর জন্য চালু নয়।');return;}if(!fromHistory&&id!==kmCurrentTab){try{history.pushState({kmTab:id},'', '#'+id);}catch(e){}}kmCurrentTab=id;document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+function tab(id,fromHistory=false){if(id==='history')renderSalesReport();if(id==='dealerReport'&&kmCurrentRole!=='admin'){alert('Admin access required.');return;}if(kmCurrentRole==='employee'&&!['home','outlets','orders','operations'].includes(id)){alert('Admin access required.');return;}if(kmCurrentRole==='dealer'&&!['home','products'].includes(id)){alert('এই মডিউলটি Dealer-এর জন্য চালু নয়।');return;}if(!fromHistory&&id!==kmCurrentTab){try{history.pushState({kmTab:id},'', '#'+id);}catch(e){}}kmCurrentTab=id;document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
 try{history.replaceState({kmTab:'home'},'','#home');}catch(e){}
 window.addEventListener('popstate',function(event){const id=event.state&&event.state.kmTab;if(id&&document.getElementById(id)&&document.getElementById(id).classList.contains('panel')){tab(id,true);}else if(document.getElementById('home')){tab('home',true);}});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -483,19 +488,16 @@ function updateLineDiscount(id,field,value){
  renderCart();
 }
 function renderBillProductOptions(){
- const select=document.getElementById('billProduct');
- if(!select)return;
- const search=(document.getElementById('billProductSearch')?.value||'').trim().toLocaleLowerCase();
- const previous=select.value;
- const matches=db.products.filter(p=>{
-  const terms=[p.name,p.sku,p.code,p.productCode,p.barcode,p.id].filter(v=>v!==undefined&&v!==null).join(' ').toLocaleLowerCase();
-  return !search||terms.includes(search);
- });
+ const select=document.getElementById('billProduct');if(!select)return;
+ const search=(document.getElementById('billProductSearch')?.value||'').trim().toLocaleLowerCase(),previous=select.value;
+ const matches=db.products.filter(p=>{const terms=[p.name,p.sku,p.code,p.productCode,p.barcode,p.id].filter(v=>v!==undefined&&v!==null).join(' ').toLocaleLowerCase();return !search||terms.includes(search);});
  select.innerHTML='<option value="">পণ্য নির্বাচন করুন</option>'+matches.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' — '+money(p.sell)+(p.sku||p.code||p.productCode||p.barcode?' • '+esc(p.sku||p.code||p.productCode||p.barcode):'')+'</option>').join('');
  if(matches.some(p=>String(p.id)===previous))select.value=previous;
- const count=document.getElementById('billProductSearchCount');
- if(count)count.textContent=search?(matches.length+'টি পণ্য পাওয়া গেছে'):(db.products.length+'টি পণ্য');
+ const count=document.getElementById('billProductSearchCount');if(count)count.textContent=search?(matches.length+'টি পণ্য পাওয়া গেছে'):(db.products.length+'টি পণ্য');
+ const box=document.getElementById('billProductSuggestions');
+ if(box){box.hidden=!search||!matches.length;box.innerHTML=search?matches.slice(0,8).map(p=>'<button type="button" class="km-suggestion" onclick="chooseBillProduct('+Number(p.id)+')"><b>'+esc(p.name)+'</b><span>'+money(p.sell)+(p.sku||p.code||p.productCode||p.barcode?' • '+esc(p.sku||p.code||p.productCode||p.barcode):'')+'</span></button>').join(''):'';}
 }
+function chooseBillProduct(id){const p=db.products.find(x=>Number(x.id)===Number(id));if(!p)return;document.getElementById('billProduct').value=String(id);document.getElementById('billProductSearch').value=p.name;document.getElementById('billProductSuggestions').hidden=true;const existing=cart.find(x=>Number(x.id)===Number(id));document.getElementById('billQty').value=existing?String(existing.qty):'1';}
 document.getElementById('billProductSearch')?.addEventListener('input',renderBillProductOptions);
 function lineDiscountAmount(item){
  const gross=Math.max(0,num(item.qty)*num(item.price));
@@ -542,10 +544,11 @@ function renderCart(){
   const qty=num(x.qty),price=num(x.price),discount=Math.max(0,Math.min(100,num(x.discountPct))),fixed=Math.max(0,num(x.discountFixed));
   const lineGross=qty*price,lineDiscount=lineDiscountAmount(x),lineTotal=Math.max(0,lineGross-lineDiscount);
   const fixedPrice=!!x.fixedPrice;
-  return `<div class="item"><div class="row"><b>${esc(x.name)}</b><button class="secondary" type="button" onclick="removeLine(${x.id})">পণ্য বাদ দিন</button></div><div class="row" style="align-items:center;gap:10px"><span>পরিমাণ:</span><button class="secondary" type="button" onclick="changeLineQty(${x.id},-1)" aria-label="কমাও">−</button><b>${qty}</b><button class="secondary" type="button" onclick="changeLineQty(${x.id},1)" aria-label="বাড়াও">+</button><span>× ${money(price)}</span></div><div>Line Total: <b>${money(lineGross)}</b></div><label><input type="checkbox" ${fixedPrice?'checked':''} onchange="setFixedPrice(${x.id},this.checked)"> Fixed Price (No Discount)</label>${fixedPrice?'<div><b>Fixed price:</b> Invoice discount will not apply to this product.</div>':`<div class="row"><div><label>Item Discount (%)</label><input type="number" min="0" max="100" step="0.01" value="${discount}" onchange="updateLineDiscount(${x.id},'pct',this.value)"></div><div><label>Fixed Discount (BDT per piece)</label><input type="number" min="0" step="0.01" value="${fixed}" onchange="updateLineDiscount(${x.id},'fixed',this.value)"></div></div><div><label>After Item Discount</label><b>${money(lineTotal)}</b></div>`}</div>`
+  return `<div class="item"><div class="row"><b>${esc(x.name)}</b><button class="secondary" type="button" onclick="removeLine(${x.id})">পণ্য বাদ দিন</button></div><div class="row" style="align-items:center;gap:10px"><span>পরিমাণ:</span><button class="secondary" type="button" onclick="changeLineQty(${x.id},-1)" aria-label="কমাও">−</button><b>${qty}</b><button class="secondary" type="button" onclick="changeLineQty(${x.id},1)" aria-label="বাড়াও">+</button><label style="flex:1;min-width:120px;margin:0">একক বিক্রয়মূল্য<input type="number" min="0" step="0.01" value="${price}" onchange="updateLinePrice(${x.id},this.value)"></label></div><div>Line Total: <b>${money(lineGross)}</b></div><label><input type="checkbox" ${fixedPrice?'checked':''} onchange="setFixedPrice(${x.id},this.checked)"> Fixed Price (No Discount)</label>${fixedPrice?'<div><b>Fixed price:</b> Invoice discount will not apply to this product.</div>':`<div class="row"><div><label>Item Discount (%)</label><input type="number" min="0" max="100" step="0.01" value="${discount}" onchange="updateLineDiscount(${x.id},'pct',this.value)"></div><div><label>Fixed Discount (BDT per piece)</label><input type="number" min="0" step="0.01" value="${fixed}" onchange="updateLineDiscount(${x.id},'fixed',this.value)"></div></div><div><label>After Item Discount</label><b>${money(lineTotal)}</b></div>`}</div>`
  }).join(''):'No products added to invoice.';
  const t=billTotals();document.getElementById('grossSubtotal').textContent=money(t.gross);document.getElementById('lineDiscountTotal').textContent=money(t.lineDiscount);document.getElementById('billDiscountTotal').textContent=money(t.billDiscount);updateAccountSummary();
 }
+function updateLinePrice(id,value){const x=cart.find(a=>Number(a.id)===Number(id));if(!x)return;const price=Number(value);if(!Number.isFinite(price)||price<0){alert('সঠিক বিক্রয়মূল্য লিখুন।');renderCart();return;}x.price=price;renderCart();}
 function removeLine(id){cart=cart.filter(x=>Number(x.id)!==Number(id));renderCart();}
 function changeLineQty(id,delta){const x=cart.find(a=>Number(a.id)===Number(id));if(!x)return;x.qty=Math.max(1,num(x.qty)+Number(delta||0));renderCart();}
 function setFixedPrice(id,checked){
@@ -620,6 +623,15 @@ function cancelLedgerEdit(){editingLedgerId=null;render();}
 function saveLedgerEdit(id){if(!kmRequireRole('admin'))return;const entry=db.ledger.find(x=>Number(x.id)===Number(id));if(!entry){alert('Transaction not found.');return;}const amount=num(document.getElementById('ledgerEditAmount'+id).value),dateValue=document.getElementById('ledgerEditDate'+id).value,note=document.getElementById('ledgerEditNote'+id).value.trim();if(amount<=0){alert('Enter an amount greater than zero.');return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)||!Number.isFinite(new Date(dateValue+'T12:00:00').getTime())){alert('Please select a valid date.');return;}if(!confirm('Save these changes? The outlet due and gift slab progress will be recalculated.'))return;entry.amount=entry.type==='Payment Received'?-amount:amount;const parts=dateValue.split('-').map(Number);entry.date=new Date(parts[0],parts[1]-1,parts[2],12,0,0).toISOString();entry.note=note;editingLedgerId=null;persist();alert('Transaction updated. Outlet due and gift slab progress have been recalculated.');}
 function setLedgerCompany(outletId,companyId){if(!db.companies.some(c=>String(c.id)===String(companyId)))return;ledgerCompanySelections[outletId]=companyId;render();}
 function renderOutletLedger(o){if(kmCurrentRole!=='admin')return '';const selectedId=String(ledgerCompanySelections[o.id]||db.companies[0].id),company=getCompany(selectedId),entries=db.ledger.filter(x=>Number(x.outletId)===Number(o.id)&&String(x.companyId||db.companies[0].id)===String(company.id)),due=outletLedgerTotal(o.id,company.id);return '<div class="item" style="margin-top:8px"><label><b>কোন কোম্পানির হিসাবে লেনদেন করবেন?</b></label><select id="ledgerCompanySelect'+o.id+'" onchange="setLedgerCompany('+o.id+',this.value)">'+db.companies.map(c=>'<option value="'+esc(c.id)+'" '+(String(c.id)===String(company.id)?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select><p><b>'+esc(company.name)+'</b> — Current Due: <b>'+money(due)+'</b></p><details '+(entries.some(x=>Number(editingLedgerId)===Number(x.id))?'open':'')+'><summary class="secondary" style="display:inline-block;cursor:pointer">লেনদেন / জমা / বকেয়া যোগ</summary><div style="padding:10px 0"><label>Amount (BDT)</label><input id="ledgerAmount'+o.id+'_'+company.id+'" type="number" min="0.01" step="0.01" placeholder="Enter amount"><label>Description (Optional)</label><input id="ledgerNote'+o.id+'_'+company.id+'" placeholder="e.g. Previous due / cash received"><div class="row"><button class="primary" onclick="addLedgerEntry('+o.id+',\'add\',\''+company.id+'\')">+ Add Due</button><button class="secondary" onclick="addLedgerEntry('+o.id+',\'subtract\',\''+company.id+'\')">− Receive Payment / জমা গ্রহণ</button></div><h3 style="margin-top:14px">Transaction History</h3>'+(entries.length?entries.map(x=>Number(editingLedgerId)===Number(x.id)?'<div class="item"><b>Edit '+esc(x.type)+'</b><label>Amount (BDT)</label><input id="ledgerEditAmount'+x.id+'" type="number" min="0.01" step="0.01" value="'+Math.abs(num(x.amount))+'"><label>Date</label><input id="ledgerEditDate'+x.id+'" type="date" value="'+ledgerDateInput(x.date)+'"><label>Description</label><input id="ledgerEditNote'+x.id+'" value="'+esc(x.note||'')+'" placeholder="Description (optional)"><div class="row"><button class="primary" onclick="saveLedgerEdit('+x.id+')">Save Changes</button><button class="secondary" onclick="cancelLedgerEdit()">Cancel</button></div></div>':'<div class="item">'+esc(x.type)+': <b>'+money(Math.abs(x.amount))+'</b><br><span class="muted">'+new Date(x.date).toLocaleString('en-BD')+' • '+esc(x.note||'No description')+'</span><br><button class="secondary" style="margin-top:7px" onclick="editLedgerEntry('+x.id+')">Edit</button></div>').join(''):'<span class="muted">No manual transactions yet.</span>')+'</div></details></div>';}
+function renderSalesReport(){
+ const box=document.getElementById('salesReport');if(!box)return;
+ const from=document.getElementById('salesFrom')?.value||'',to=document.getElementById('salesTo')?.value||'';
+ const rows=db.bills.filter(b=>{const day=String(b.date||'').slice(0,10);return(!from||day>=from)&&(!to||day<=to);});
+ const total=rows.reduce((sum,b)=>sum+num(b.total),0),delivered=rows.filter(b=>b.deliveryStatus==='Delivered').reduce((sum,b)=>sum+num(b.total),0);
+ const outlets=new Map();rows.forEach(b=>outlets.set(b.outletName||'Outlet',(outlets.get(b.outletName||'Outlet')||0)+num(b.total)));
+ box.innerHTML='<div class="grid"><div class="stat"><small>মোট বিল</small><strong>'+rows.length+'</strong></div><div class="stat"><small>মোট বিক্রি</small><strong>'+money(total)+'</strong></div><div class="stat"><small>ডেলিভারি সম্পন্ন</small><strong>'+money(delivered)+'</strong></div><div class="stat"><small>আউটলেট</small><strong>'+outlets.size+'</strong></div></div>'+Array.from(outlets.entries()).sort((a,b)=>b[1]-a[1]).map(x=>'<div class="item"><b>'+esc(x[0])+'</b><span style="float:right">'+money(x[1])+'</span></div>').join('');
+}
+document.getElementById('salesFrom')?.addEventListener('change',renderSalesReport);document.getElementById('salesTo')?.addEventListener('change',renderSalesReport);
 function render(){finalizeExpiredSlabs();
 const opts='<option value="">Select Outlet</option>'+db.outlets.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
 slabOutlet.innerHTML=opts;billOutlet.innerHTML=opts;const companySelect=document.getElementById('billCompany');if(companySelect){const selected=companySelect.value||db.companies[0].id;companySelect.innerHTML=db.companies.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');companySelect.value=db.companies.some(c=>String(c.id)===String(selected))?selected:db.companies[0].id;}const companyList=document.getElementById('companyList');if(companyList)companyList.innerHTML=db.companies.map(c=>`<div class="item">${esc(c.name)} <button class="secondary" onclick="renameCompany('${c.id}')">✎ কোম্পানির নাম পরিবর্তন</button></div>`).join('');updateBillOwner();
@@ -804,13 +816,13 @@ function kmShowAuthenticatedUI(offlineMode=false){
  if(kmCurrentRole==='employee'){
   document.querySelectorAll('nav button').forEach(x=>{if(!['home','outlets','orders','operations'].includes(x.dataset.tab))x.hidden=true;});
   document.querySelectorAll('.home-shortcuts button').forEach(x=>{if(!/outlets|orders|operations/.test(x.getAttribute('onclick')||''))x.hidden=true;});
-  ['slabs','products','invoice','history'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+  ['slabs','products','invoice','history','outletDirectory'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
   tab('home');
  }
  if(kmCurrentRole==='dealer'){
   document.querySelectorAll('nav button').forEach(x=>{if(!['home','products'].includes(x.dataset.tab))x.hidden=true;});
   document.querySelectorAll('.home-shortcuts button').forEach(x=>{if(!/products/.test(x.getAttribute('onclick')||''))x.hidden=true;});
-  ['outlets','slabs','orders','invoice','history','operations'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+  ['outlets','outletDirectory','slabs','orders','invoice','history','operations'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
   tab('products');
  }
 }
