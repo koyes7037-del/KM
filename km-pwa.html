@@ -88,9 +88,9 @@ body.auth-locked #kmLoginForm{padding-top:0;padding-bottom:8px}
 #kmLoginButton{min-width:120px}
 @media(max-height:600px){body.auth-locked>main{padding-top:8px}#kmSettingsAuth{padding-top:8px}#kmLoginForm{padding-bottom:36px}header{position:relative}}
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <style>
 /* Requested dashboard layout: hide the bottom navigation completely. */
@@ -410,7 +410,7 @@ const money=n=>'৳'+num(n).toLocaleString('en-BD',{minimumFractionDigits:0,maxi
 function kmSetSyncStatus(message,isError=false){const el=document.getElementById('kmSyncStatus');if(el){el.textContent=message;el.style.color=isError?'#b42318':'#526257';}const dashboard=document.getElementById('kmDashboardSync');if(dashboard)dashboard.textContent=message;}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render();renderOperations();applyLanguage();if(kmCurrentRole==='admin'&&!kmApplyingRemote){if(!navigator.onLine){localStorage.setItem('km_offline_pending_admin','1');kmSetSyncStatus('Offline • saved on device',true);return;}kmSetSyncStatus('Saving…');kmCloudSaveQueue=kmCloudSaveQueue.catch(()=>{}).then(()=>kmSaveSharedData()).then(()=>{localStorage.removeItem('km_offline_pending_admin');kmSetSyncStatus('Cloud synced');}).catch(e=>{localStorage.setItem('km_offline_pending_admin','1');kmSetSyncStatus('Sync failed — saved on device',true);console.error('KM cloud save failed',e);});}}
 let kmCurrentTab='home';
-function tab(id,fromHistory=false){if(id==='history')renderSalesReport();if(id==='dealerReport'&&kmCurrentRole!=='admin'){alert('Admin access required.');return;}if(kmCurrentRole==='employee'&&!['home','outlets','orders','operations'].includes(id)){alert('Admin access required.');return;}if(kmCurrentRole==='dealer'&&!['home','products'].includes(id)){alert('এই মডিউলটি Dealer-এর জন্য চালু নয়।');return;}if(!fromHistory&&id!==kmCurrentTab){try{history.pushState({kmTab:id},'', '#'+id);}catch(e){}}kmCurrentTab=id;document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+function tab(id,fromHistory=false){if(id==='history')renderSalesReport();if(id==='dealerReport'&&kmCurrentRole!=='admin'){alert('Admin access required.');return;}if(kmCurrentRole==='employee'&&!['home','outlets','outletDirectory','orders','operations'].includes(id)){alert('Admin access required.');return;}if(kmCurrentRole==='dealer'&&!['home','products'].includes(id)){alert('এই মডিউলটি Dealer-এর জন্য চালু নয়।');return;}if(!fromHistory&&id!==kmCurrentTab){try{history.pushState({kmTab:id},'', '#'+id);}catch(e){}}kmCurrentTab=id;document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
 try{history.replaceState({kmTab:'home'},'','#home');}catch(e){}
 window.addEventListener('popstate',function(event){const id=event.state&&event.state.kmTab;if(id&&document.getElementById(id)&&document.getElementById(id).classList.contains('panel')){tab(id,true);}else if(document.getElementById('home')){tab('home',true);}});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -463,7 +463,7 @@ function addLine(){if(!kmRequireRole('admin'))return;
  }
  // Quantity field represents the final quantity for this product, not an extra amount.
  const old=cart.find(x=>Number(x.id)===productId);
- if(old){ old.qty=q; old.price=price; old.name=p.name; old.unit=p.unit||''; }
+ if(old){ old.qty=q; old.name=p.name; old.unit=p.unit||''; }
  else { cart.push({id:productId,name:p.name,price,qty:q,unit:p.unit||'',discountPct:0,discountFixed:0,fixedPrice:false}); }
  qtyInput.value='1';
  renderCart();
@@ -876,6 +876,7 @@ async function kmHandleAuth(user){
   kmShowMessage('KM ডাটা লোড করা যায়নি। ইন্টারনেট ও Firestore সংযোগ পরীক্ষা করুন। '+(e.message||''));
  }
 }
-try{if(!firebase.apps.length)firebase.initializeApp(kmFirebaseConfig);kmAuth=firebase.auth();kmFirestore=firebase.firestore();document.getElementById('kmLoginButton').addEventListener('click',kmSignIn);document.getElementById('kmLoginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')kmSignIn()});document.querySelectorAll('#kmLoginForm input').forEach(el=>el.addEventListener('focus',()=>kmKeepLoginFieldVisible(el)));document.getElementById('kmLogoutButton').addEventListener('click',()=>kmAuth.signOut());const kmPersistenceReady=kmFirestore.enablePersistence({synchronizeTabs:true}).catch(e=>{console.warn('Firestore offline persistence unavailable:',e.code||e.message);});kmAuth.onAuthStateChanged(user=>{kmPersistenceReady.then(()=>kmHandleAuth(user));});window.addEventListener('online',async()=>{if(!kmAuth||!kmAuth.currentUser)return;try{if(kmCurrentRole==='admin'&&localStorage.getItem('km_offline_pending_admin')==='1'){await kmSaveSharedData();localStorage.removeItem('km_offline_pending_admin');kmSetSyncStatus('Cloud synced');}await kmHandleAuth(kmAuth.currentUser);}catch(e){kmSetSyncStatus('Sync pending — device copy kept',true);console.error('KM reconnect sync failed',e);}});}catch(e){kmShowMessage('Firebase could not start: '+e.message);}
+function kmInitFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(kmFirebaseConfig);kmAuth=firebase.auth();kmFirestore=firebase.firestore();document.getElementById('kmLoginButton').addEventListener('click',kmSignIn);document.getElementById('kmLoginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')kmSignIn()});document.querySelectorAll('#kmLoginForm input').forEach(el=>el.addEventListener('focus',()=>kmKeepLoginFieldVisible(el)));document.getElementById('kmLogoutButton').addEventListener('click',()=>kmAuth.signOut());const kmPersistenceReady=kmFirestore.enablePersistence({synchronizeTabs:true}).catch(e=>{console.warn('Firestore offline persistence unavailable:',e.code||e.message);});kmAuth.onAuthStateChanged(user=>{kmPersistenceReady.then(()=>kmHandleAuth(user));});window.addEventListener('online',async()=>{if(!kmAuth||!kmAuth.currentUser)return;try{if(kmCurrentRole==='admin'&&localStorage.getItem('km_offline_pending_admin')==='1'){await kmSaveSharedData();localStorage.removeItem('km_offline_pending_admin');kmSetSyncStatus('Cloud synced');}await kmHandleAuth(kmAuth.currentUser);}catch(e){kmSetSyncStatus('Sync pending — device copy kept',true);console.error('KM reconnect sync failed',e);}});}catch(e){kmShowMessage('Firebase could not start: '+e.message);}}
+if(window.firebase)kmInitFirebase();else window.addEventListener('load',kmInitFirebase,{once:true});
 </script>
 </body></html>
