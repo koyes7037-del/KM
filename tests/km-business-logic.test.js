@@ -115,4 +115,41 @@ function runFunction(name, extra = {}) {
 for (const required of ['submitDeliveryConfirmation', 'reviewDeliveryConfirmation', 'renderDeliveryConfirmations']) {
   assert.ok(html.includes('function ' + required + '('), 'Missing delivery workflow function: ' + required);
 }
+
+{
+  const cart = [{ id: 11, name: 'Test product', price: 100, qty: 2 }];
+  let renders = 0;
+  const updateLinePrice = runFunction('updateLinePrice', {
+    cart,
+    document: { getElementById() { return { value: '' }; } },
+    renderCart() { renders++; }
+  });
+  updateLinePrice(11, '85');
+  assert.equal(cart[0].price, 85, 'Invoice unit price can be overridden without changing the product master');
+  assert.equal(renders, 1, 'Changing invoice unit price refreshes bill totals');
+}
+
+{
+  const box = { innerHTML: '' };
+  const fields = { salesFrom: { value: '2026-12-01' }, salesTo: { value: '2026-12-31' }, salesReport: box };
+  const renderSalesReport = runFunction('renderSalesReport', {
+    db: { bills: [
+      { date: '2026-12-02T10:00:00Z', total: 1250, deliveryStatus: 'Delivered', outletName: 'Outlet A' },
+      { date: '2026-12-03T10:00:00Z', total: 750, deliveryStatus: 'Pending', outletName: 'Outlet B' },
+      { date: '2026-11-30T10:00:00Z', total: 9000, deliveryStatus: 'Delivered', outletName: 'Outside range' }
+    ] },
+    document: { getElementById(id) { return fields[id] || null; } },
+    money: n => '৳' + n,
+    esc: x => String(x)
+  });
+  renderSalesReport();
+  assert.ok(box.innerHTML.includes('মোট বিল</small><strong>2</strong>'), 'Sales report respects the selected date range');
+  assert.ok(box.innerHTML.includes('৳2000'), 'Sales report totals selected invoices');
+  assert.ok(!box.innerHTML.includes('Outside range'), 'Sales report excludes invoices outside the date range');
+}
+
+for (const required of ['renderOutletDirectory', 'chooseBillProduct', 'updateLinePrice', 'renderSalesReport']) {
+  assert.ok(html.includes('function ' + required + '('), 'Missing new KM feature: ' + required);
+}
+
 console.log('KM business calculation tests passed.');
