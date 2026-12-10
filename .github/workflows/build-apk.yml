@@ -91,3 +91,5 @@ jobs:
 # Build trigger refresh for latest KM invoice update
 
 # Rebuild after KM modern icon and theme polish
+
+# Rebuild KM APK after moving outlet entry into Outlet List.
