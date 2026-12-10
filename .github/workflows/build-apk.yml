@@ -62,8 +62,25 @@ jobs:
           NODE
       - name: Test KM business calculations
         run: node tests/km-business-logic.test.js
-      - name: Build debug APK
-        run: gradle -p android assembleDebug
+      - name: Build debug APK (retry temporary Maven rate limits)
+        shell: bash
+        run: |
+          set +e
+          delays=(0 20 60 120)
+          for delay in "${delays[@]}"; do
+            if [ "$delay" -gt 0 ]; then
+              echo "Waiting ${delay}s before retrying Gradle dependency resolution..."
+              sleep "$delay"
+            fi
+            gradle -p android assembleDebug
+            status=$?
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            echo "Gradle build attempt failed (exit $status). Retrying in case this is a temporary repository rate limit."
+          done
+          echo "Gradle build failed after retry attempts."
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: KM-APK
