@@ -89,3 +89,5 @@ jobs:
           retention-days: 30
 
 # Build trigger refresh for latest KM invoice update
+
+# Rebuild after KM modern icon and theme polish
