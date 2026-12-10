@@ -410,6 +410,72 @@ a{color:#e0cd98!important}
 @media(max-width:380px){main{padding:8px!important}.dashboard-card{padding:9px!important}.dashboard-brand{margin-bottom:7px!important}.home-shortcuts{gap:6px!important;grid-auto-rows:minmax(72px,auto)!important}.home-shortcuts .shortcut{min-height:72px!important;padding:6px 2px!important}.home-shortcuts .shortcut .ico,.home-shortcuts .shortcut:nth-child(n) .ico{width:32px!important;height:32px!important}.home-shortcuts .shortcut span:last-child{font-size:10px!important}.stat strong{font-size:14px!important}}
 @media(prefers-reduced-motion:reduce){.home-shortcuts .shortcut{transition:none!important}}
 </style>
+
+<style id="km-compact-invoice">
+#invoice{padding-bottom:18px}
+#invoice .km-invoice-card{padding:12px!important;border-radius:18px!important;background:linear-gradient(155deg,#17212e,#202b3a)!important;border:1px solid #485365!important;color:#f4f5f7!important;box-shadow:0 8px 24px #10172225!important}
+#invoice .km-invoice-card h2,#invoice .km-invoice-card h3,#invoice .km-invoice-card label{color:#f4f5f7!important}
+#invoice .km-invoice-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:0 2px 9px;border-bottom:1px solid #465264}
+#invoice .km-invoice-heading h2{font-size:19px;margin:0!important}
+#invoice .km-invoice-step{font-size:10px;letter-spacing:1px;color:#e9bd61;font-weight:800}
+#invoice .km-invoice-pickers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#invoice .km-invoice-pickers>div{min-width:0}
+#invoice label{font-size:12px;margin:6px 0 4px!important}
+#invoice input,#invoice select{background:#111a26!important;color:#fff!important;border:1px solid #596577!important;border-radius:10px!important;min-height:42px;padding:8px 10px!important}
+#invoice input::placeholder{color:#aab2bf}
+#invoice .km-owner-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px 2px 9px;font-size:12px;border-bottom:1px solid #3b4656}
+#invoice .km-owner-row b{color:#e9bd61!important}
+#invoice .km-prepared{margin-left:auto;display:flex;align-items:center;gap:5px}
+#invoice .km-prepared label{margin:0!important}
+#invoice .km-prepared select{min-height:34px;padding:5px 7px!important;width:auto;max-width:120px;font-size:12px}
+#invoice .km-product-entry{padding:9px;background:#222e3e;border:1px solid #465367;border-radius:13px;margin:9px 0}
+#invoice .km-product-entry>label{margin-top:0!important}
+#invoice .km-add-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 66px;gap:7px;align-items:end}
+#invoice .km-add-row>div{min-width:0}
+#invoice .km-add-row small{display:block;font-size:10px;margin-top:3px}
+#invoice .km-add-button{margin:0!important;min-height:42px;padding:7px 5px!important;background:linear-gradient(135deg,#f4d27c,#dba83e)!important;color:#20202a!important;font-size:12px}
+#invoice .km-extra-details{border:1px solid #465367;border-radius:11px;margin:8px 0;padding:0 10px;background:#202b39}
+#invoice .km-extra-details summary{padding:10px 0;color:#edc56e;font-size:12px;font-weight:750;cursor:pointer}
+#invoice .km-extra-content{padding:0 0 10px}
+#invoice .km-extra-content h3{font-size:13px;margin:4px 0!important}
+#invoice .km-lines-heading{display:flex;justify-content:space-between;align-items:center;padding:9px 2px 5px;color:#f4f5f7;font-size:13px}
+#invoice .km-lines-heading .muted{color:#b6bfcb!important}
+#invoice .km-bill-lines{display:grid;gap:6px}
+#invoice .km-cart-item{border:1px solid #455266;border-radius:11px;background:#202b39;padding:8px 9px;color:#f4f5f7}
+#invoice .km-cart-name{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;line-height:1.3}
+#invoice .km-cart-name b{overflow-wrap:anywhere}
+#invoice .km-remove-line{width:28px;height:28px;flex:0 0 28px;border:1px solid #a94e54;background:#542d37;color:#fff;border-radius:8px;font-size:19px;line-height:1}
+#invoice .km-cart-controls{display:flex;align-items:center;gap:9px;margin-top:6px}
+#invoice .km-qty-stepper{display:flex;align-items:center;gap:9px;background:#121c29;border:1px solid #566276;border-radius:9px;padding:2px 5px}
+#invoice .km-qty-stepper button{width:28px;height:28px;border:0;border-radius:7px;background:#344154;color:#f5d17b;font-size:18px}
+#invoice .km-cart-unit{font-size:11px;color:#c4cbd5}
+#invoice .km-cart-total{margin-left:auto;color:#f4cd75;font-size:15px;white-space:nowrap}
+#invoice .km-line-details{margin-top:6px;border-top:1px solid #3e4b5e;padding-top:5px}
+#invoice .km-line-details summary{font-size:11px;color:#e9bd61;cursor:pointer}
+#invoice .km-line-details .row{gap:6px;flex-wrap:nowrap}
+#invoice .km-line-details .row>div{min-width:0;flex:1}
+#invoice .km-line-details input{font-size:13px;min-height:36px}
+#invoice .km-fixed-toggle{display:flex;align-items:center;gap:6px}
+#invoice .km-fixed-toggle input{width:18px;min-height:18px}
+#invoice .km-invoice-bottom{position:sticky;bottom:0;z-index:10;margin:10px -12px -12px;padding:9px 12px calc(10px + env(safe-area-inset-bottom));background:#131d2a;border-top:1px solid #596273;box-shadow:0 -8px 20px #0d1420a8;border-radius:0 0 18px 18px}
+#invoice .km-totals-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#invoice .km-totals-mini>div{display:flex;flex-direction:column;gap:2px;padding:5px 7px;border:1px solid #3d4b5e;border-radius:8px;background:#1e2a39;min-width:0}
+#invoice .km-totals-mini span{font-size:10px;color:#c1c9d3}
+#invoice .km-totals-mini b{font-size:12px;color:#f3d080;overflow-wrap:anywhere}
+#invoice .account-summary{margin:7px 0!important;grid-template-columns:.85fr 1.15fr!important;gap:6px!important}
+#invoice .account-prev,#invoice .account-current{background:#202d3d!important;border:1px solid #46556a!important;padding:7px!important;color:#fff!important}
+#invoice .account-prev small,#invoice .account-current small{color:#c2cad5!important;font-size:10px}
+#invoice .account-prev strong{font-size:12px;color:#fff!important}
+#invoice .account-current strong{font-size:20px;color:#f4d17b!important}
+#invoice .km-invoice-actions{display:grid;grid-template-columns:.8fr 1.2fr;gap:7px}
+#invoice .km-invoice-actions button{margin:0!important;min-height:44px;font-size:13px}
+#invoice .km-invoice-actions .secondary{background:#2b394c!important;color:#fff!important;border:1px solid #5a687a!important}
+#invoice .km-invoice-actions .primary{background:linear-gradient(110deg,#f4d27c,#dba83e)!important;color:#1b2028!important;box-shadow:none!important}
+#invoice .km-product-suggestions{background:#172332!important;border:1px solid #59677b!important;border-radius:10px!important;max-height:180px;overflow:auto}
+#invoice .km-suggestion{background:#202d3e!important;color:#fff!important;border-bottom:1px solid #465367!important}
+#invoice .km-suggestion span{color:#f1cd79!important}
+@media(max-width:360px){#invoice .km-invoice-pickers{gap:6px}#invoice .km-add-row{grid-template-columns:minmax(0,1fr) 66px 58px;gap:5px}#invoice .km-cart-controls{gap:5px}#invoice .km-cart-total{font-size:13px}#invoice .km-invoice-heading h2{font-size:17px}}
+</style>
 </head>
 <body class="auth-locked">
 
@@ -504,19 +570,14 @@ body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 <div class="card"><h2>Order Register / Admin Review</h2><div id="orderList"></div></div><div class="card"><h2>My Delivery Tasks</h2><div id="employeeDeliveryTasks"></div><p class="muted">After the outlet receives the goods, the responsible employee can confirm delivery here.</p></div>
 </section>
 <section id="invoice" class="panel">
-<div class="card"><h2>New Invoice</h2>
-<label>Company *</label><select id="billCompany" onchange="updateAccountSummary()"></select>
-<label>Select Outlet *</label><select id="billOutlet"></select><label>Proprietor Name *</label><div id="billOwner" class="item muted">Proprietor name appears after selecting an outlet</div>
-<label>Prepared By</label><select id="employee"><option>Admin</option></select>
-<label for="billProductSearch">পণ্য খুঁজুন (নাম / কোড)</label><input id="billProductSearch" type="search" placeholder="পণ্যের নাম বা কোড লিখুন…" autocomplete="off"><div id="billProductSuggestions" class="km-product-suggestions" hidden></div><div class="row"><div><label>Product</label><select id="billProduct"></select><small id="billProductSearchCount" class="muted">পণ্য নির্বাচন করুন</small></div><div><label>Quantity</label><input id="billQty" type="number" min="0.01" step="0.01" value="1"></div></div>
-<button class="secondary" onclick="addLine()">Add to Invoice</button>
-<div class="card" style="padding:10px;margin-top:10px"><h3>অন্যান্য পণ্য যোগ করুন</h3><small class="muted">তালিকায় নেই এমন পণ্য মেমোতে যোগ করুন। এটি পণ্যের মূল তালিকা বা স্টকে যোগ হবে না।</small><label for="customBillProductName">পণ্যের নাম</label><input id="customBillProductName" placeholder="পণ্যের নাম লিখুন"><div class="row"><div><label for="customBillProductQty">পরিমাণ</label><input id="customBillProductQty" type="number" min="0.01" step="0.01" value="1"></div><div><label for="customBillProductPrice">একক দাম (BDT)</label><input id="customBillProductPrice" type="number" min="0" step="0.01" placeholder="দাম লিখুন"></div></div><button class="secondary" type="button" onclick="addCustomBillLine()">অন্যান্য পণ্য মেমোতে যোগ করুন</button></div>
-<div id="billLines" class="item muted">No products added to invoice.</div>
-<label>Additional Charge (BDT)</label><input id="extra" type="number" min="0" value="0">
-<div class="card" style="padding:10px;margin-top:10px"><h3>Invoice Discount</h3><div class="row"><div><label>Discount (%)</label><input id="billDiscountPct" type="number" min="0" max="100" step="0.01" value="0"></div><div><label>Or Discount (BDT)</label><input id="billDiscountAmt" type="number" min="0" step="0.01" value="0"></div></div><small class="muted">Percentage and fixed discounts are both applied if entered.</small></div>
-<label>Note (Optional)</label><input id="billNote" placeholder="Invoice note">
-<p>Subtotal: <b id="grossSubtotal">৳0</b></p><p>Item Discount: <b id="lineDiscountTotal">৳0</b></p><p>Invoice Discount: <b id="billDiscountTotal">৳0</b></p><div class="account-summary"><div class="account-prev"><small>Previous Due</small><strong id="previousDue">৳0</strong><small>Total Outstanding</small><strong id="totalOutstanding">৳0</strong></div><div class="account-current"><small>New Invoice Amount</small><strong id="grandTotal">৳0</strong></div></div>
-<div class="row"><button class="secondary" onclick="previewRoughEstimate()">রাফ হিসাব দেখুন</button><button class="primary" onclick="saveBill()">Save Invoice</button></div>
+<div class="card km-invoice-card"><div class="km-invoice-heading"><h2>নতুন বিল তৈরি</h2><span class="km-invoice-step">KM • BILLING</span></div>
+<div class="km-invoice-pickers"><div><label for="billCompany">কোম্পানি নির্বাচন *</label><select id="billCompany" onchange="updateAccountSummary()"></select></div><div><label for="billOutlet">পার্টি / দোকান নির্বাচন *</label><select id="billOutlet"></select></div></div>
+<div class="km-owner-row"><span class="muted">প্রোপ্রাইটর:</span> <b id="billOwner" class="muted">দোকান নির্বাচন করুন</b><div class="km-prepared"><label for="employee">Prepared By</label><select id="employee"><option>Admin</option></select></div></div>
+<div class="km-product-entry"><label for="billProductSearch">পণ্য খুঁজুন (নাম / কোড)</label><input id="billProductSearch" type="search" placeholder="পণ্যের নাম বা কোড লিখুন…" autocomplete="off"><div id="billProductSuggestions" class="km-product-suggestions" hidden></div><div class="km-add-row"><div><label for="billProduct">পণ্য</label><select id="billProduct"></select><small id="billProductSearchCount" class="muted">পণ্য নির্বাচন করুন</small></div><div class="km-qty-field"><label for="billQty">পরিমাণ</label><input id="billQty" type="number" min="0.01" step="0.01" value="1"></div><button class="primary km-add-button" type="button" onclick="addLine()">+ যোগ</button></div></div>
+<details class="km-extra-details"><summary>অন্যান্য পণ্য / অতিরিক্ত চার্জ / নোট</summary><div class="km-extra-content"><h3>অন্যান্য পণ্য যোগ করুন</h3><small class="muted">তালিকায় নেই এমন পণ্য শুধু এই মেমোতে যোগ হবে।</small><label for="customBillProductName">পণ্যের নাম</label><input id="customBillProductName" placeholder="পণ্যের নাম লিখুন"><div class="row"><div><label for="customBillProductQty">পরিমাণ</label><input id="customBillProductQty" type="number" min="0.01" step="0.01" value="1"></div><div><label for="customBillProductPrice">একক দাম (BDT)</label><input id="customBillProductPrice" type="number" min="0" step="0.01" placeholder="দাম লিখুন"></div></div><button class="secondary" type="button" onclick="addCustomBillLine()">অন্যান্য পণ্য মেমোতে যোগ করুন</button><label for="extra">Additional Charge (BDT)</label><input id="extra" type="number" min="0" value="0"><label for="billNote">নোট (ঐচ্ছিক)</label><input id="billNote" placeholder="Invoice note"></div></details>
+<div class="km-lines-heading"><b>বিলের পণ্যসমূহ</b><span class="muted" id="kmCartCount">0 টি পণ্য</span></div><div id="billLines" class="km-bill-lines muted">এখনো কোনো পণ্য যোগ হয়নি।</div>
+<details class="km-extra-details km-discount-details"><summary>ডিসকাউন্ট সেটিংস</summary><div class="km-extra-content"><div class="row"><div><label for="billDiscountPct">Discount (%)</label><input id="billDiscountPct" type="number" min="0" max="100" step="0.01" value="0"></div><div><label for="billDiscountAmt">Or Discount (BDT)</label><input id="billDiscountAmt" type="number" min="0" step="0.01" value="0"></div></div><small class="muted">শতকরা ও নির্দিষ্ট ডিসকাউন্ট একসঙ্গে প্রয়োগ হবে।</small></div></details>
+<div class="km-invoice-bottom"><div class="km-totals-mini"><div><span>সাবটোটাল</span><b id="grossSubtotal">৳0</b></div><div><span>পণ্য ছাড়</span><b id="lineDiscountTotal">৳0</b></div><div><span>বিল ছাড়</span><b id="billDiscountTotal">৳0</b></div></div><div class="account-summary"><div class="account-prev"><small>আগের বকেয়া</small><strong id="previousDue">৳0</strong><small>মোট বকেয়া</small><strong id="totalOutstanding">৳0</strong></div><div class="account-current"><small>নতুন বিল</small><strong id="grandTotal">৳0</strong></div></div><div class="km-invoice-actions"><button class="secondary" onclick="previewRoughEstimate()">রাফ হিসাব</button><button class="primary" onclick="saveBill()">✓ বিল তৈরি করুন</button></div></div>
 </div>
 </section>
 <section id="history" class="panel"><div class="card"><h2>Sales • বিক্রি</h2><p class="muted">বিলের তালিকা ও নির্দিষ্ট সময়ের বিক্রি রিপোর্ট একই জায়গায়।</p><div class="row"><div><label>শুরুর তারিখ</label><input id="salesFrom" type="date"></div><div><label>শেষ তারিখ</label><input id="salesTo" type="date"></div></div><button class="secondary" type="button" onclick="renderSalesReport()">রিপোর্ট দেখুন</button><div id="salesReport" class="item"></div></div><div class="card"><h2>বিলের তালিকা</h2><div id="billList" class="muted">No invoices yet.</div></div></section>
@@ -686,9 +747,9 @@ function renderCart(){
   const qty=num(x.qty),price=num(x.price),discount=Math.max(0,Math.min(100,num(x.discountPct))),fixed=Math.max(0,num(x.discountFixed));
   const lineGross=qty*price,lineDiscount=lineDiscountAmount(x),lineTotal=Math.max(0,lineGross-lineDiscount);
   const fixedPrice=!!x.fixedPrice;
-  return `<div class="item"><div class="row"><b>${esc(x.name)}</b><button class="secondary" type="button" onclick="removeLine(${x.id})">পণ্য বাদ দিন</button></div><div class="row" style="align-items:center;gap:10px"><span>পরিমাণ:</span><button class="secondary" type="button" onclick="changeLineQty(${x.id},-1)" aria-label="কমাও">−</button><b>${qty}</b><button class="secondary" type="button" onclick="changeLineQty(${x.id},1)" aria-label="বাড়াও">+</button><label style="flex:1;min-width:120px;margin:0">একক বিক্রয়মূল্য<input type="number" min="0" step="0.01" value="${price}" onchange="updateLinePrice(${x.id},this.value)"></label></div><div>Line Total: <b>${money(lineGross)}</b></div><label><input type="checkbox" ${fixedPrice?'checked':''} onchange="setFixedPrice(${x.id},this.checked)"> Fixed Price (No Discount)</label>${fixedPrice?'<div><b>Fixed price:</b> Invoice discount will not apply to this product.</div>':`<div class="row"><div><label>Item Discount (%)</label><input type="number" min="0" max="100" step="0.01" value="${discount}" onchange="updateLineDiscount(${x.id},'pct',this.value)"></div><div><label>Fixed Discount (BDT per piece)</label><input type="number" min="0" step="0.01" value="${fixed}" onchange="updateLineDiscount(${x.id},'fixed',this.value)"></div></div><div><label>After Item Discount</label><b>${money(lineTotal)}</b></div>`}</div>`
+  return `<div class="km-cart-item"><div class="km-cart-main"><div class="km-cart-name"><b>${esc(x.name)}</b><button class="km-remove-line" type="button" onclick="removeLine(${x.id})" aria-label="পণ্য বাদ দিন">×</button></div><div class="km-cart-controls"><div class="km-qty-stepper"><button type="button" onclick="changeLineQty(${x.id},-1)" aria-label="কমাও">−</button><b>${qty}</b><button type="button" onclick="changeLineQty(${x.id},1)" aria-label="বাড়াও">+</button></div><span class="km-cart-unit">${money(price)} × ${qty}</span><strong class="km-cart-total">${money(lineTotal)}</strong></div></div><details class="km-line-details"><summary>দাম / ছাড় সম্পাদনা</summary><div class="row"><div><label>একক বিক্রয়মূল্য</label><input type="number" min="0" step="0.01" value="${price}" onchange="updateLinePrice(${x.id},this.value)"></div><div><label>Item Discount (%)</label><input type="number" min="0" max="100" step="0.01" value="${discount}" onchange="updateLineDiscount(${x.id},'pct',this.value)" ${fixedPrice?'disabled':''}></div><div><label>Fixed Discount / pc</label><input type="number" min="0" step="0.01" value="${fixed}" onchange="updateLineDiscount(${x.id},'fixed',this.value)" ${fixedPrice?'disabled':''}></div></div><label class="km-fixed-toggle"><input type="checkbox" ${fixedPrice?'checked':''} onchange="setFixedPrice(${x.id},this.checked)"> Fixed Price (No Discount)</label><small class="muted">Line total before discount: ${money(lineGross)}</small></details></div>`
  }).join(''):'No products added to invoice.';
- const t=billTotals();document.getElementById('grossSubtotal').textContent=money(t.gross);document.getElementById('lineDiscountTotal').textContent=money(t.lineDiscount);document.getElementById('billDiscountTotal').textContent=money(t.billDiscount);updateAccountSummary();
+ const count=document.getElementById('kmCartCount');if(count)count.textContent=cart.length+' টি পণ্য';const t=billTotals();document.getElementById('grossSubtotal').textContent=money(t.gross);document.getElementById('lineDiscountTotal').textContent=money(t.lineDiscount);document.getElementById('billDiscountTotal').textContent=money(t.billDiscount);updateAccountSummary();
 }
 function updateLinePrice(id,value){const x=cart.find(a=>Number(a.id)===Number(id));if(!x)return;const price=Number(value);if(!Number.isFinite(price)||price<0){alert('সঠিক বিক্রয়মূল্য লিখুন।');renderCart();return;}x.price=price;renderCart();}
 function removeLine(id){cart=cart.filter(x=>Number(x.id)!==Number(id));renderCart();}
