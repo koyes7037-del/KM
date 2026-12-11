@@ -485,6 +485,13 @@ main>#home.panel.active{display:block!important;height:auto!important;min-height
 #home .dashboard-stats .stat{min-height:62px!important;padding:9px 11px!important}
 @media(min-width:520px){#home .dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 </style>
+<style id="km-dashboard-stats-readable">
+/* High-contrast dashboard figures for easy reading on the dark theme. */
+#home .dashboard-stats .stat{background:linear-gradient(145deg,#303640 0%,#252a31 100%)!important;border:1px solid #62605a!important;border-radius:13px!important;padding:11px 12px!important;box-shadow:0 3px 10px #0005!important}
+#home .dashboard-stats .stat small{display:block!important;color:#e1dfd8!important;font-size:12px!important;font-weight:750!important;line-height:1.35!important;letter-spacing:.1px!important}
+#home .dashboard-stats .stat strong{display:block!important;color:#ffe29a!important;font-size:24px!important;font-weight:900!important;line-height:1.25!important;margin-top:6px!important;text-shadow:0 1px 2px #0008!important;opacity:1!important}
+@media(max-width:380px){#home .dashboard-stats .stat{padding:10px!important}#home .dashboard-stats .stat small{font-size:11px!important}#home .dashboard-stats .stat strong{font-size:22px!important}}
+</style>
 </head>
 <body class="auth-locked">
 
