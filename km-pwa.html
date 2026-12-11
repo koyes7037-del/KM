@@ -476,6 +476,15 @@ a{color:#e0cd98!important}
 #invoice .km-suggestion span{color:#f1cd79!important}
 @media(max-width:360px){#invoice .km-invoice-pickers{gap:6px}#invoice .km-add-row{grid-template-columns:minmax(0,1fr) 66px 58px;gap:5px}#invoice .km-cart-controls{gap:5px}#invoice .km-cart-total{font-size:13px}#invoice .km-invoice-heading h2{font-size:17px}}
 </style>
+<style id="km-dashboard-stats-under-icons">
+/* Keep the dashboard compact: stats sit directly below the shortcut icons. */
+main>#home.panel.active{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;padding-bottom:12px!important}
+.dashboard-card{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;margin-bottom:10px!important}
+.home-shortcuts{flex:0 0 auto!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;align-content:start!important}
+#home .dashboard-stats{display:grid!important;flex:0 0 auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:10px 0 0!important}
+#home .dashboard-stats .stat{min-height:62px!important;padding:9px 11px!important}
+@media(min-width:520px){#home .dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+</style>
 </head>
 <body class="auth-locked">
 
@@ -524,12 +533,12 @@ body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 <button class="shortcut" onclick="tab('products')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-box"></use></svg></span><span>MRP এডিট</span></button>
 <button class="shortcut" onclick="tab('orders')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-cart"></use></svg></span><span>অর্ডার</span></button>
 <button class="shortcut" onclick="tab('settings')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-settings"></use></svg></span><span>সেটিংস</span></button>
-</div></div><div class="grid">
+</div><div class="grid dashboard-stats">
 <div class="stat"><small>মোট পণ্য</small><strong id="countProducts">0</strong></div>
 <div class="stat"><small>মোট বিল</small><strong id="countBills">0</strong></div>
 <div class="stat"><small>আজকের বিক্রি</small><strong id="todaySales">৳0</strong></div>
 <div class="stat"><small>ডাটা সিঙ্ক</small><strong id="kmDashboardSync">Checking…</strong></div>
-</div>
+</div></div>
 
 </section>
 <section id="outlets" class="panel"><div class="card" id="employeeOutletRequestCard"><h2>Employee-এর নতুন দোকানের অনুরোধ</h2><div id="employeeOutletRequests"></div></div><div class="card" id="outletLedgerCard"><h2>বকেয়া ও জমা • আউটলেটভিত্তিক হিসাব</h2><p class="muted">প্রতিটি আউটলেটের বকেয়া, জমা ও লেনদেন এখানে দেখুন।</p><div id="outletLedgerList"></div></div></section><section id="outletDirectory" class="panel"><div class="card"><details><summary style="cursor:pointer;font-weight:700;padding:8px 0">＋ নতুন আউটলেট এন্ট্রি</summary><div class="card"><h2>বকেয়া ও জমা • পার্টি ব্যবস্থাপনা</h2><p class="muted">এখান থেকেই নতুন পার্টি/দোকান যোগ করুন এবং পার্টির তালিকা ও হিসাব দেখুন।</p><h3>নতুন পার্টি / আউটলেট এন্ট্রি</h3>
