@@ -84,9 +84,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Delivery confirmations are restricted to Admin review; employee accounts cannot confirm delivery.
+    // Employees may submit their own delivery confirmation requests; only Admin can review them.
+    // This does not let an employee mark an invoice as delivered.
     match /deliveryConfirmations/{confirmationId} {
-      allow read, write: if isAdmin();
+      allow create: if isEmployee()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'Pending Admin Review'
+        && request.resource.data.billId is number
+        && request.resource.data.employee is string;
+      allow read: if isAdmin()
+        || (isEmployee() && resource.data.createdBy == request.auth.uid);
+      allow update, delete: if isAdmin();
     }
 
     // Role documents are provisioned by the project owner in Firebase Console.
