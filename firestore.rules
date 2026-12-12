@@ -17,7 +17,7 @@ service cloud.firestore {
     // Main KM data: employees can view shared product/outlet information;
     // only Admin can change billing, products, outlets, settings and reports.
     match /appData/{documentId} {
-      allow read: if isAdmin() || (documentId == 'shared' && isDealer());
+      allow read: if isAdmin() || (isDealer() && get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.companyId is string && documentId == 'shared_' + get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.companyId);
       allow write: if isAdmin();
     }
 
