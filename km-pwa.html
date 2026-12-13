@@ -1012,11 +1012,11 @@ function renderOperations(){
  if(by)by.innerHTML='<option value="">Select Employee / Admin</option><option value="Admin">Admin</option>'+db.employees.map(e=>'<option value="'+esc(e.name)+'">'+esc(e.name)+'</option>').join('');
  employee.innerHTML='<option>Admin</option>'+db.employees.map(e=>'<option>'+esc(e.name)+'</option>').join('');
  if(kmCurrentRole==='employee'){
-  document.getElementById('adminEmployeeSetup').hidden=true;document.getElementById('employeeAreaSetup').hidden=false;renderEmployeeAreaForm();
+  document.getElementById('adminEmployeeSetup').hidden=true;document.getElementById('employeeTargetSetup').hidden=true;document.getElementById('employeeAreaSetup').hidden=false;renderEmployeeAreaForm();
   document.getElementById('employeeStatsCard').hidden=true;document.getElementById('adminRouteOverview').hidden=true;document.getElementById('adminDeliveryManagement').hidden=true;document.getElementById('adminSkuReturns').hidden=true;
   document.getElementById('employeeOwnAchievement').hidden=false;document.getElementById('employeeOwnStats').innerHTML=employeeMonthlyAchievement();
  }else{
-  document.getElementById('employeeAreaSetup').hidden=true;document.getElementById('adminEmployeeSetup').hidden=false;
+  document.getElementById('employeeAreaSetup').hidden=true;document.getElementById('adminEmployeeSetup').hidden=false;document.getElementById('employeeTargetSetup').hidden=false;
   document.getElementById('employeeStatsCard').hidden=false;document.getElementById('adminRouteOverview').hidden=false;document.getElementById('adminDeliveryManagement').hidden=false;document.getElementById('adminSkuReturns').hidden=false;
   document.getElementById('employeeOwnAchievement').hidden=true;renderSkuReturnForm();
  }
