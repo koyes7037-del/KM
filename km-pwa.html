@@ -569,6 +569,7 @@ body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 <div class="card" id="productEntryCard"><div id="adminProductEntry"><h2>Add New Product</h2>
 <label>কোম্পানি নির্বাচন *</label><select id="productCompany"></select><label>Product Name</label><input id="pname" placeholder="e.g. Rice">
 <label>Selling Price</label><input id="psell" type="number" min="0" placeholder="0">
+<!-- Optional company price: dealer purchase calculation uses it when supplied; otherwise selling price. -->
 <label>কোম্পানির নির্ধারিত দাম (Optional)</label><input id="pcompanyprice" type="number" min="0" placeholder="খালি রাখলে Selling Price ব্যবহার হবে">
 <label>Unit (Optional)</label><input id="punit" placeholder="kg/piece">
 <p class="muted">কোম্পানির দাম চাইলে দিতে পারেন। পণ্য পারচেজ ও পরিমাণ এন্ট্রি Dealer লগইনেই হবে।</p>
