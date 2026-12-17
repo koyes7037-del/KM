@@ -95,8 +95,19 @@ service cloud.firestore {
         || (isDealer() && resource.data.dealerUid == request.auth.uid);
       allow update: if isAdmin()
         || (isDealer() && resource.data.dealerUid == request.auth.uid
-          && request.resource.data.status == 'Delivered'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','invoiceNo','deliveredAt','deliveryConfirmedBy']));
+          && (
+            (resource.data.status == 'Pending Dealer Review'
+              && request.resource.data.status == resource.data.status
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items','total','memoEditedAt','memoEditedBy'])
+              && request.resource.data.items is list
+              && request.resource.data.total is number
+              && request.resource.data.memoEditedBy == request.auth.uid)
+            ||
+            (request.resource.data.status == 'Delivered'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','invoiceNo','deliveredAt','deliveryConfirmedBy','items','total'])
+              && request.resource.data.deliveryConfirmedBy is string
+              && request.resource.data.deliveredAt is string)
+          ));
       allow delete: if isAdmin();
     }
 
