@@ -46,7 +46,18 @@ service cloud.firestore {
       allow write: if isDealer() && request.auth.uid == uid;
     }
 
-    // Employees may submit new shop records for Admin approval only.
+    // Employees can add their own outlets directly; Admin receives them in shared data.
+    match /employeeOutlets/{outletId} {
+      allow create: if isEmployee()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'Active'
+        && request.resource.data.areaName == get(/databases/$(database)/documents/employeeProfiles/$(request.auth.uid)).data.areaName
+        && request.resource.data.route in get(/databases/$(database)/documents/employeeProfiles/$(request.auth.uid)).data.routes;
+      allow read: if isAdmin() || (isEmployee() && resource.data.createdBy == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Legacy approval requests remain readable for existing pending entries.
     match /employeeOutletRequests/{requestId} {
       allow create: if isEmployee()
         && request.resource.data.createdBy == request.auth.uid
