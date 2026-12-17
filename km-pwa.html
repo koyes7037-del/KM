@@ -1083,7 +1083,7 @@ function kmShowAuthenticatedUI(offlineMode=false){
  document.querySelectorAll('.panel').forEach(x=>x.hidden=false);
  tab('home');
  if(kmCurrentRole==='employee'){
-  document.querySelectorAll('nav button').forEach(x=>{if(!['home','outlets','orders','operations'].includes(x.dataset.tab))x.hidden=true;});
+  document.querySelectorAll('nav button').forEach(x=>{if(!['home','outlets','slabs','products','orders','operations'].includes(x.dataset.tab))x.hidden=true;});
   document.querySelectorAll('.home-shortcuts button').forEach(x=>{if(!/outlet|orders|operations|productCatalog|products|slabs/.test(x.getAttribute('onclick')||''))x.hidden=true;});
   ['invoice','history'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
   tab('home');
