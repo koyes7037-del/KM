@@ -1104,7 +1104,7 @@ function kmShowAuthenticatedUI(offlineMode=false){
  document.body.classList.remove('auth-locked');
  document.getElementById('kmLoginForm').hidden=true;
  document.getElementById('kmSignedIn').hidden=false;
- document.getElementById('kmAccountStatus').textContent=(offlineMode?'অফলাইন অ্যাকাউন্ট • ':'অ্যাকাউন্ট সক্রিয় • ')+kmCurrentRole.toUpperCase();
+ document.getElementById('kmAccountStatus').textContent=(offlineMode?'অফলাইন অ্যাকাউন্ট • ':'অ্যাকাউন্ট সক্রিয় • ')+kmCurrentRole.toUpperCase();const headerSubtitle=document.querySelector('.km-header-inner p');if(headerSubtitle)headerSubtitle.textContent=kmCurrentRole==='employee'?(kmCurrentProfile?.companyName||'কোম্পানি নির্ধারিত নয়'):'WHOLESALE MANAGEMENT';
  document.getElementById('kmDealerPasswordChange').hidden=offlineMode||kmCurrentRole!=='dealer';
  document.getElementById('kmBackupSettings').hidden=kmCurrentRole!=='admin';
  document.getElementById('kmDeleteSettings').hidden=kmCurrentRole!=='admin';
