@@ -24,7 +24,12 @@ service cloud.firestore {
     // Employee data is isolated by authenticated employee UID.
     match /employeeData/{uid} {
       allow read: if isAdmin() || (isEmployee() && request.auth.uid == uid);
-      allow write: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isEmployee() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['payload','updatedAt'])
+        && request.resource.data.payload.diff(resource.data.payload).affectedKeys().hasOnly(['slabs'])
+        && request.resource.data.payload.slabs is list
+        && request.resource.data.payload.slabs.size() == resource.data.payload.slabs.size());
     }
 
     // Each employee maintains their own area and exactly six route names.
