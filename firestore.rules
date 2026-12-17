@@ -27,7 +27,7 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (isEmployee() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['payload','updatedAt'])
-        && request.resource.data.payload.diff(resource.data.payload).affectedKeys().hasOnly(['slabs'])
+        && request.resource.data.payload.diff(resource.data.payload).affectedKeys().hasOnly(['slabs','slabsUpdatedAt'])
         && request.resource.data.payload.slabs is list
         && request.resource.data.payload.slabs.size() == resource.data.payload.slabs.size());
     }
