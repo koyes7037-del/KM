@@ -1118,7 +1118,9 @@ function kmShowAuthenticatedUI(offlineMode=false){
  if(kmCurrentRole==='employee'){
   document.querySelectorAll('nav button').forEach(x=>{if(!['home','outlets','slabs','products','orders','operations'].includes(x.dataset.tab))x.hidden=true;});
   document.querySelectorAll('.home-shortcuts button').forEach(x=>{if(!/outlet|orders|operations|productCatalog|products|slabs/.test(x.getAttribute('onclick')||''))x.hidden=true;});
-  ['invoice','history'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+  const employeeAllowedPanels=new Set(['home','outlets','outletDirectory','slabs','products','productCatalog','orders','operations']);document.querySelectorAll('.panel').forEach(el=>{el.hidden=!employeeAllowedPanels.has(el.id);});
+  document.querySelectorAll('nav button').forEach(el=>{el.hidden=!['home','outlets','slabs','products','orders','operations'].includes(el.dataset.tab);});
+  document.querySelectorAll('.home-shortcuts button').forEach(el=>{const action=el.getAttribute('onclick')||'';el.hidden=!/outlet|orders|operations|productCatalog|products|slabs/.test(action);});
   tab('home');
  }
  if(kmCurrentRole==='dealer'){
