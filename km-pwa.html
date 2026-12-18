@@ -539,7 +539,7 @@ body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 <button id="kmBackButton" type="button" aria-label="পেছনে যান" onclick="kmGoBack()">←</button>
 <main>
 <section id="home" class="panel active">
-<div class="card dashboard-card"><div class="dashboard-brand"><div class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-chart"></use></svg></div><div><h2>KM</h2><p>স্মার্ট হোলসেল ও হিসাব ব্যবস্থাপনা</p></div></div><div class="home-shortcuts">
+<div class="card dashboard-card"><div class="dashboard-brand"><div class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-chart"></use></svg></div><div><h2>KM</h2><p>স্মার্ট হোলসেল ও হিসাব ব্যবস্থাপনা</p></div></div><div id="kmEmployeeCompanyCard" class="stat" hidden style="margin:0 0 12px;border:1px solid #d7e0e9"><small>কর্মচারীর কোম্পানি</small><strong id="kmEmployeeCompanyName">কোম্পানির নাম লোড হচ্ছে…</strong></div><div class="home-shortcuts">
 <button class="shortcut km-admin-only" onclick="tab('invoice')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-receipt"></use></svg></span><span>নতুন বিল</span></button>
 <button class="shortcut" onclick="tab('history')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-chart"></use></svg></span><span>Sales</span></button>
 <button class="shortcut" onclick="tab('outletDirectory')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-store"></use></svg></span><span>Outlet List</span></button>
@@ -550,7 +550,7 @@ body.auth-locked #settings>.card:not(#kmSettingsAuth){display:none!important}
 <button class="shortcut" onclick="tab('orders')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-cart"></use></svg></span><span>অর্ডার</span></button>
 <button class="shortcut km-admin-only" onclick="tab('settings')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-settings"></use></svg></span><span>সেটিংস</span></button>
 <button id="kmEmployeeLogoutShortcut" class="shortcut" hidden onclick="kmEmployeeLogout()"><span class="ico"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg></span><span>লগ আউট</span></button>
-</div><div class="grid dashboard-stats">
+</div><div id="kmDashboardProductsCard" class="card" style="margin-top:12px"><div class="row" style="align-items:center;justify-content:space-between"><h3 style="margin:0">পণ্যের তালিকা</h3><button class="secondary" type="button" onclick="tab('productCatalog')">সব দেখুন</button></div><div id="kmDashboardProducts" class="muted" style="margin-top:8px">পণ্য লোড হচ্ছে…</div></div><div class="grid dashboard-stats">
 <div class="stat"><small>মোট পণ্য</small><strong id="countProducts">0</strong></div>
 <div class="stat"><small>মোট বিল</small><strong id="countBills">0</strong></div>
 <div class="stat"><small>আজকের বিক্রি</small><strong id="todaySales">৳0</strong></div>
@@ -864,6 +864,9 @@ function renderProductCatalog(){
  const q=(document.getElementById('productCatalogSearch')?.value||'').trim().toLocaleLowerCase();
  const ownedIds=kmCurrentRole==='dealer'?new Set((db.receives||[]).map(x=>Number(x.productId))):null;const rows=db.products.filter(p=>(!ownedIds||ownedIds.has(Number(p.id)))&&[p.name,p.sku,p.code,p.productCode,p.barcode,p.unit].filter(v=>v!==undefined&&v!==null).join(' ').toLocaleLowerCase().includes(q));
  box.innerHTML=rows.length?rows.map(p=>'<div class="item"><div class="row" style="align-items:center;justify-content:space-between"><b>'+esc(p.name)+'</b><strong>'+money(p.sell)+'</strong></div><span class="muted">ইউনিট: '+esc(p.unit||'—')+(p.sku||p.code||p.productCode||p.barcode?' • কোড: '+esc(p.sku||p.code||p.productCode||p.barcode):'')+'</span></div>').join(''):'কোনো পণ্য পাওয়া যায়নি।';
+ const preview=document.getElementById('kmDashboardProducts');
+ if(preview)preview.innerHTML=rows.length?rows.slice(0,5).map(p=>'<div class="item"><b>'+esc(p.name)+'</b><span style="float:right;font-weight:700">'+money(p.sell)+'</span><div class="muted">ইউনিট: '+esc(p.unit||'—')+'</div></div>').join(''):'এখনো কোনো পণ্য পাওয়া যায়নি। Admin-কে কোম্পানির পণ্য প্রকাশ করতে বলুন।';
+
 }
 document.getElementById('productCatalogSearch')?.addEventListener('input',renderProductCatalog);
 function renderSalesReport(){
@@ -1106,6 +1109,7 @@ function kmShowAuthenticatedUI(offlineMode=false){
  document.body.classList.remove('auth-locked');
  document.getElementById('kmLoginForm').hidden=true;
  document.getElementById('kmSignedIn').hidden=false;
+ const companyCard=document.getElementById('kmEmployeeCompanyCard');if(companyCard){companyCard.hidden=kmCurrentRole!=='employee';const companyName=kmCurrentProfile?.companyName||db.companies?.[0]?.name||'';document.getElementById('kmEmployeeCompanyName').textContent=companyName||'কোম্পানির নাম পাওয়া যায়নি';}
  document.getElementById('kmAccountStatus').textContent=(offlineMode?'অফলাইন অ্যাকাউন্ট • ':'অ্যাকাউন্ট সক্রিয় • ')+kmCurrentRole.toUpperCase();const headerSubtitle=document.querySelector('.km-header-inner p')||document.querySelector('header p');if(headerSubtitle)headerSubtitle.textContent=kmCurrentRole==='employee'?(kmCurrentProfile?.companyName||db.companies?.[0]?.name||'কোম্পানি নির্ধারিত নয়'):'WHOLESALE MANAGEMENT';
  document.getElementById('kmDealerPasswordChange').hidden=offlineMode||kmCurrentRole!=='dealer';
  document.getElementById('kmEmployeeLogoutShortcut').hidden=offlineMode||kmCurrentRole!=='employee';
