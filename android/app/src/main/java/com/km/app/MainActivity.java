@@ -21,7 +21,6 @@ import android.provider.MediaStore;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -52,18 +51,12 @@ public class MainActivity extends Activity {
         window.getDecorView().setSystemUiVisibility(flags);
 
         root = new FrameLayout(this);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false);
-            root.setOnApplyWindowInsetsListener((view, insets) -> {
-                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return WindowInsets.CONSUMED;
-            });
-        } else root.setFitsSystemWindows(true);
+        // Use the platform's normal content insets for broad device compatibility.
+        root.setFitsSystemWindows(true);
         setContentView(root);
 
-        WebView.enableSlowWholeDocumentDraw();
         mainView = new WebView(this);
+        mainView.setBackgroundColor(Color.WHITE);
         root.addView(mainView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         WebSettings settings = mainView.getSettings();
@@ -72,7 +65,17 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setSupportMultipleWindows(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
-        mainView.setWebViewClient(new WebViewClient());
+        mainView.setWebViewClient(new WebViewClient() {
+            @Override public void onReceivedError(WebView view,
+                    android.webkit.WebResourceRequest request,
+                    android.webkit.WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    Toast.makeText(MainActivity.this,
+                        "KM খুলতে সমস্যা হচ্ছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার খুলুন।",
+                        Toast.LENGTH_LONG).show();
+                }
+            }
+        });
         mainView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onCreateWindow(WebView view, boolean isDialog,
                     boolean isUserGesture, Message resultMsg) {
