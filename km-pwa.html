@@ -1186,8 +1186,13 @@ async function kmHandleAuth(user){
    kmShowMessage('ইন্টারনেট ছাড়া KM চালু হয়েছে। ডাটা এই ফোনে সংরক্ষিত থাকবে; ইন্টারনেট এলে সিঙ্ক হবে।');
    return;
   }
-  await kmAuth.signOut();
-  kmShowMessage('KM ডাটা লোড করা যায়নি। ইন্টারনেট ও Firestore সংযোগ পরীক্ষা করুন। '+(e.message||''));
+  try{await kmAuth.signOut();}catch(signOutError){console.error('KM sign-out after data-load failure:',signOutError);}
+  document.body.classList.add('auth-locked');
+  const loginForm=document.getElementById('kmLoginForm'),signedIn=document.getElementById('kmSignedIn'),loginButton=document.getElementById('kmLoginButton');
+  if(loginForm)loginForm.hidden=false;
+  if(signedIn)signedIn.hidden=true;
+  if(loginButton){loginButton.disabled=false;loginButton.textContent='লগইন';}
+  kmShowMessage('অ্যাডমিন অ্যাকাউন্টে প্রবেশ হয়েছে, কিন্তু KM ডাটা লোড হয়নি। Firestore Rules/ইন্টারনেট পরীক্ষা করুন। '+(e.code?e.code+' — ':'')+(e.message||''));
  }
 }
 function kmInitFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(kmFirebaseConfig);kmAuth=firebase.auth();kmFirestore=firebase.firestore();document.getElementById('kmLoginButton').addEventListener('click',kmSignIn);document.getElementById('kmLoginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')kmSignIn()});document.querySelectorAll('#kmLoginForm input').forEach(el=>el.addEventListener('focus',()=>kmKeepLoginFieldVisible(el)));document.getElementById('kmLogoutButton').addEventListener('click',()=>kmAuth.signOut());const kmPersistenceReady=kmFirestore.enablePersistence({synchronizeTabs:true}).catch(e=>{console.warn('Firestore offline persistence unavailable:',e.code||e.message);});kmAuth.onAuthStateChanged(user=>{kmPersistenceReady.then(()=>kmHandleAuth(user));});window.addEventListener('online',async()=>{if(!kmAuth||!kmAuth.currentUser)return;try{if(kmCurrentRole==='employee')await kmSyncPendingEmployeeActions();if(kmCurrentRole==='admin'&&localStorage.getItem('km_offline_pending_admin')==='1'){await kmSaveSharedData();localStorage.removeItem('km_offline_pending_admin');kmSetSyncStatus('Cloud synced');}await kmHandleAuth(kmAuth.currentUser);}catch(e){kmSetSyncStatus('Sync pending — device copy kept',true);console.error('KM reconnect sync failed',e);}});}catch(e){kmShowMessage('Firebase could not start: '+e.message);}}
