@@ -500,7 +500,16 @@ main>#home.panel.active{display:block!important;height:auto!important;min-height
 #kmLoginForm .km-password-toggle svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 #kmLoginForm .km-password-toggle:focus-visible{outline:2px solid #e5d6a9!important;outline-offset:1px!important}
 </style>
-<style id="km-all-password-eye">.km-password-wrap{position:relative;display:flex;align-items:center;width:100%}.km-password-wrap input[type=password],.km-password-wrap input[type=text]{width:100%;box-sizing:border-box;padding-right:52px!important}.km-password-wrap .km-password-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:40px;min-width:42px;padding:0;border:0;background:transparent;color:#9a7b35;box-shadow:none;font-size:20px;z-index:2}</style><style id="km-role-visibility-fix">[hidden]{display:none!important}.home-shortcuts .shortcut[hidden]{display:none!important}.panel[hidden]{display:none!important}</style>\n</head>
+<style id="km-all-password-eye">.km-password-wrap{position:relative;display:flex;align-items:center;width:100%}.km-password-wrap input[type=password],.km-password-wrap input[type=text]{width:100%;box-sizing:border-box;padding-right:52px!important}.km-password-wrap .km-password-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:40px;min-width:42px;padding:0;border:0;background:transparent;color:#9a7b35;box-shadow:none;font-size:20px;z-index:2}</style><style id="km-role-visibility-fix">[hidden]{display:none!important}.home-shortcuts .shortcut[hidden]{display:none!important}.panel[hidden]{display:none!important}</style>\n
+<style id="km-speed-optimizations">
+/* Keep off-screen content from consuming layout/paint time on Android WebView. */
+.panel:not(.active){content-visibility:hidden;contain:strict}
+.card,.dashboard-card{content-visibility:auto;contain-intrinsic-size:auto 180px}
+.home-shortcuts .shortcut{transition:none!important}
+html{scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
 <body class="auth-locked">
 
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
