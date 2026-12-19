@@ -1107,7 +1107,7 @@ function kmShowAuthenticatedUI(offlineMode=false){
  document.body.classList.remove('auth-locked');
  document.getElementById('kmLoginForm').hidden=true;
  document.getElementById('kmSignedIn').hidden=false;
- const companyCard=document.getElementById('kmEmployeeCompanyCard');if(companyCard)companyCard.hidden=true;
+ const companyCard=document.getElementById('kmEmployeeCompanyCard');if(companyCard){companyCard.hidden=kmCurrentRole!=='employee';const companyName=kmCurrentProfile?.companyName||db.companies?.[0]?.name||'কোম্পানির নাম পাওয়া যায়নি';const companyNameEl=document.getElementById('kmEmployeeCompanyName');if(companyNameEl)companyNameEl.textContent=companyName;}
  document.getElementById('kmAccountStatus').textContent=(offlineMode?'অফলাইন অ্যাকাউন্ট • ':'অ্যাকাউন্ট সক্রিয় • ')+kmCurrentRole.toUpperCase();const headerTitle=document.querySelector('.km-header-inner h1'),headerSubtitle=document.querySelector('.km-header-inner p');if(kmCurrentRole==='employee'){if(headerTitle)headerTitle.textContent=kmCurrentProfile?.companyName||db.companies?.[0]?.name||'কোম্পানি নির্ধারিত নয়';if(headerSubtitle)headerSubtitle.textContent=kmCurrentProfile?.name||kmCurrentProfile?.employeeName||'কর্মচারী';}else{if(headerTitle)headerTitle.textContent='KM';if(headerSubtitle)headerSubtitle.textContent='WHOLESALE MANAGEMENT';}
  document.getElementById('kmDealerPasswordChange').hidden=offlineMode||kmCurrentRole!=='dealer';
  document.getElementById('kmEmployeeLogoutShortcut').hidden=false;
