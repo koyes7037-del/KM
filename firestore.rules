@@ -138,7 +138,12 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource.data.role in ['employee','dealer'];
     }
 
-    // Employee ID lookup records are private; only Admin can manage them.\n    match /employeeLoginIndex/{employeeId} {\n      allow read, write: if isAdmin();\n    }\n\n    // Deny all unspecified collections by default.
+    // Employee ID lookup records are private; only Admin can manage them.
+    match /employeeLoginIndex/{employeeId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny all unspecified collections by default.
     match /{document=**} {
       allow read, write: if false;
     }
