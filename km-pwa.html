@@ -1258,6 +1258,45 @@ async function kmHandleAuth(user){
  }
 }
 function kmInitFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(kmFirebaseConfig);kmAuth=firebase.auth();kmFirestore=firebase.firestore();document.getElementById('kmLoginButton').addEventListener('click',kmSignIn);document.getElementById('kmLoginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')kmSignIn()});document.querySelectorAll('#kmLoginForm input').forEach(el=>el.addEventListener('focus',()=>kmKeepLoginFieldVisible(el)));document.getElementById('kmLogoutButton').addEventListener('click',()=>kmAuth.signOut());const kmPersistenceReady=kmFirestore.enablePersistence({synchronizeTabs:true}).catch(e=>{console.warn('Firestore offline persistence unavailable:',e.code||e.message);});kmAuth.onAuthStateChanged(user=>{kmPersistenceReady.then(()=>kmHandleAuth(user));});window.addEventListener('online',async()=>{if(!kmAuth||!kmAuth.currentUser)return;try{if(kmCurrentRole==='employee')await kmSyncPendingEmployeeActions();if(kmCurrentRole==='admin'&&localStorage.getItem('km_offline_pending_admin')==='1'){await kmSaveSharedData();localStorage.removeItem('km_offline_pending_admin');kmSetSyncStatus('Cloud synced');}await kmHandleAuth(kmAuth.currentUser);}catch(e){kmSetSyncStatus('Sync pending — device copy kept',true);console.error('KM reconnect sync failed',e);}});}catch(e){kmShowMessage('Firebase could not start: '+e.message);}}
+/* Prevent cloud/local refreshes from rebuilding the screen while ANY native dropdown is open. */
+let kmNativeDropdownOpen=false,kmDropdownRefreshPending=false,kmDropdownCloseTimer=null;
+function kmIsNativeDropdown(el){return !!(el&&el.tagName==='SELECT');}
+function kmReleaseNativeDropdown(){
+ clearTimeout(kmDropdownCloseTimer);
+ kmDropdownCloseTimer=setTimeout(()=>{
+  const active=document.activeElement;
+  if(kmIsNativeDropdown(active))return;
+  kmNativeDropdownOpen=false;
+  if(kmDropdownRefreshPending){
+   kmDropdownRefreshPending=false;
+   originalKmRender();
+   originalKmRenderOperations();
+   originalKmRenderOrders();
+   originalKmRenderCart();
+   applyLanguage();
+  }
+ },180);
+}
+document.addEventListener('focusin',e=>{
+ if(kmIsNativeDropdown(e.target)){
+  clearTimeout(kmDropdownCloseTimer);
+  kmNativeDropdownOpen=true;
+ }
+},true);
+document.addEventListener('focusout',e=>{
+ if(kmIsNativeDropdown(e.target))kmReleaseNativeDropdown();
+},true);
+document.addEventListener('change',e=>{
+ if(kmIsNativeDropdown(e.target))kmReleaseNativeDropdown();
+},true);
+const originalKmRender=render;
+const originalKmRenderOperations=renderOperations;
+const originalKmRenderOrders=renderOrders;
+const originalKmRenderCart=renderCart;
+render=function(){if(kmNativeDropdownOpen){kmDropdownRefreshPending=true;return;}return originalKmRender.apply(this,arguments);};
+renderOperations=function(){if(kmNativeDropdownOpen){kmDropdownRefreshPending=true;return;}return originalKmRenderOperations.apply(this,arguments);};
+renderOrders=function(){if(kmNativeDropdownOpen){kmDropdownRefreshPending=true;return;}return originalKmRenderOrders.apply(this,arguments);};
+renderCart=function(){if(kmNativeDropdownOpen){kmDropdownRefreshPending=true;return;}return originalKmRenderCart.apply(this,arguments);};
 if(window.firebase)kmInitFirebase();else window.addEventListener('load',kmInitFirebase,{once:true});
 </script>
 </body></html>
