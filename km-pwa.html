@@ -1053,7 +1053,7 @@ async function saveEmployee(){
   for(let i=1;i<=6;i++)input('empRouteName'+i).value='';
   input('empCode').value='';
   if(saveButton)saveButton.textContent='Save Employee';
-  persist();alert('Employee তথ্য সংরক্ষণ হয়েছে।');
+  persist();await kmCloudSaveQueue;const cloudStatus=document.getElementById('kmSyncStatus')?.textContent||'';if(!cloudStatus.toLowerCase().includes('cloud synced'))throw new Error('ডিভাইসে পরিবর্তন হয়েছে, কিন্তু Firebase cloud save নিশ্চিত হয়নি। Sync status: '+(cloudStatus||'অজানা'));alert('Employee তথ্য Firebase-এ সংরক্ষণ হয়েছে।');
  }catch(err){
   if(e&&roleUpdated&&previousRole){
    try{
