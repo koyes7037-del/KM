@@ -988,7 +988,9 @@ async function saveEmployee(){
  const employeeId=(input('empCode')?.value||'').trim()||(!e?nextEmployeeCode():(e.employeeId||nextEmployeeCode()));
  const areaName=input('empAreaName').value.trim()||(e?.areaName||'');
  const oldRoutes=Array.isArray(e?.routes)?e.routes:[];
- const routes=[1,2,3,4,5,6].map(i=>input('empRouteName'+i).value.trim()||(oldRoutes[i-1]||'').trim());
+ const enteredRoutes=[1,2,3,4,5,6].map(i=>input('empRouteName'+i).value.trim());
+ const routeAssignmentTouched=!!input('empAreaName').value.trim()||enteredRoutes.some(Boolean);
+ const routes=enteredRoutes.map((value,index)=>value||(oldRoutes[index]||'').trim());
  const dealerUid=input('empDealer')?.value||e?.dealerUid||'';
  const dealerRec=(db.dealers||[]).find(d=>String(d.uid)===String(dealerUid));
  const companyId=input('empCompany')?.value||dealerRec?.companyId||e?.companyId||'';
@@ -997,7 +999,9 @@ async function saveEmployee(){
  if(db.employees.some(x=>String(x.employeeId||'').toLowerCase()===employeeId.toLowerCase()&&Number(x.id)!==Number(e?.id))){alert('এই Employee ID আগে থেকেই আছে। অন্য ID দিন।');return;}
  if(!n){alert('কর্মচারীর নাম দিন');return;}
  if(!companyId){alert('কর্মচারীর জন্য কোম্পানি নির্বাচন করুন।');return;}
- if(!areaName||routes.some(x=>!x)||new Set(routes.map(x=>x.toLowerCase())).size!==6){alert('এরিয়ার নাম ও ছয়টি আলাদা রুট পূরণ করুন।');return;}
+ const profileReady=!!areaName&&routes.length===6&&routes.every(Boolean)&&new Set(routes.map(x=>x.toLowerCase())).size===6;
+ if(!e&&!profileReady){alert('নতুন Employee-এর এরিয়ার নাম ও ছয়টি আলাদা রুট পূরণ করুন।');return;}
+ if(e&&routeAssignmentTouched&&!profileReady){alert('রুট পরিবর্তন করতে এরিয়ার নাম ও ছয়টি আলাদা রুট পূরণ করুন।');return;}
  if(e&&empEmail.value.trim()&&email&&empEmail.value.trim().toLowerCase()!==email.toLowerCase()){alert('বিদ্যমান Employee-এর Login Email এখানে পরিবর্তন করা যাবে না। Firebase Authentication-এর নিরাপদ email-change প্রক্রিয়া আলাদা।');return;}
  if(!e&&(!email||password.length<6)){alert('নতুন Employee-এর Login Email এবং কমপক্ষে ৬ অক্ষরের Password দিন।');return;}
  isSavingEmployee=true;
@@ -1020,7 +1024,6 @@ async function saveEmployee(){
    await kmFirestore.collection('employeeProfiles').doc(authUid).set(profileData);
   }else{
    await kmFirestore.collection('userRoles').doc(authUid).set(roleData,{merge:true});roleUpdated=true;
-   const profileReady=areaName&&routes.length===6&&routes.every(Boolean)&&new Set(routes.map(x=>x.toLowerCase())).size===6;
    if(profileReady){
     const profileData={uid:authUid,name:n,employeeId,areaName,routes,companyId:roleData.companyId,companyName:roleData.companyName,updatedAt:new Date().toISOString()};
     if(dealerRec){profileData.dealerUid=dealerRec.uid;profileData.dealerCode=dealerRec.code;}
@@ -1118,7 +1121,7 @@ async function reviewDeliveryConfirmation(id,approve){
  if(approve&&(!bill||bill.deliveryStatus==='Delivered'||(x.employeeUid?bill.employeeUid!==x.employeeUid:bill.employee!==x.employee))){alert('ইনভয়েস বা কর্মচারীর তথ্য মিলছে না। আগে যাচাই করুন।');return;}
  if(approve&&!confirm('ইনভয়েস '+(x.invoiceNo||x.billId)+'-এর ডেলিভারি সম্পন্ন হয়েছে বলে অনুমোদন করবেন?'))return;
  try{await kmFirestore.collection('deliveryConfirmations').doc(String(id)).set({status:approve?'Approved':'Rejected',reviewedAt:new Date().toISOString(),reviewedBy:kmCurrentProfile?.name||'Admin'},{merge:true});
-  if(approve){bill.deliveryStatus='Delivered';bill.deliveredAt=new Date().toISOString();bill.deliveryApprovedBy=kmCurrentProfile?.name||'Admin';const order=db.orders.find(o=>Number(o.id)===Number(bill.orderId));if(order){order.status='Delivered';order.deliveredAt=bill.deliveredAt;order.deliveryConfirmedBy=bill.deliveryApprovedBy;if(kmFirestore)await kmFirestore.collection('orders').doc(String(order.id)).set({status:'Delivered',deliveredAt:bill.deliveredAt,deliveryConfirmedBy:bill.deliveryApprovedBy},{merge:true});}}
+  if(approve){bill.deliveryStatus='Delivered';bill.deliveredAt=new Date().toISOString();bill.deliveryApprovedBy=kmCurrentProfile?.name||'Admin';const order=db.orders.find(o=>Number(o.id)===Number(bill.orderId));if(order){order.status='Delivered';order.deliveredAt=bill.deliveredAt;order.deliveryConfirmedBy=bill.deliveryApprovedBy;if(kmFirestore)kmFirestore.collection('orders').doc(String(order.id)).set({status:'Delivered',deliveredAt:bill.deliveredAt,deliveryConfirmedBy:bill.deliveryApprovedBy},{merge:true}).catch(syncError=>console.error('Approved delivery order sync failed',syncError));}}
   window.kmDeliveryConfirmations=(window.kmDeliveryConfirmations||[]).filter(v=>String(v.id)!==String(id));persist();renderDeliveryConfirmations();alert(approve?'ডেলিভারি অনুমোদিত হয়েছে এবং হিসাব আপডেট হয়েছে।':'ডেলিভারি নিশ্চিতকরণ বাতিল করা হয়েছে।');
  }catch(err){alert('ডেলিভারি পর্যালোচনা করা যায়নি: '+(err.message||err));}
 }
