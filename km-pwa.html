@@ -509,6 +509,14 @@ main>#home.panel.active{display:block!important;height:auto!important;min-height
 html{scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+
+<style>
+/* Fast response on Android: avoid animated scrolling and delayed tap feedback. */
+html{scroll-behavior:auto!important}
+button,.shortcut,.card{transition:none!important}
+button,.shortcut{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+</style>
+
 </head>
 <body class="auth-locked">
 
