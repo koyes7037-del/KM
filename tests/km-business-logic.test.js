@@ -186,7 +186,7 @@ for (const required of ['renderOutletDirectory', 'chooseBillProduct', 'updateLin
     'Deleting an invoice must preserve Delivered status while allowing the linked order to be re-billed');
   assert.match(html, /delete order\.invoiceNo;delete order\.billedAt/,
     'Deleting an invoice must clear its linked order invoice reference');
-  assert.match(html, /targetIndexSnap\.exists&&String\(targetIndexSnap\.data\(\)\.uid\|\|' '\)!==String\(authUid\|\|' '\)/,
+  assert.match(html, /targetIndexSnap\.exists&&String\(targetIndexSnap\.data\(\)\.uid\|\|''\)!==String\(authUid\|\|''\)/,
     'Employee ID updates must not overwrite another Firebase account login index');
 
 }
