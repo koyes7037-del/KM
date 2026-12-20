@@ -1008,7 +1008,7 @@ async function saveEmployee(){
  const saveButton=document.querySelector('#adminEmployeeSetup button.primary');
  
  if(saveButton){saveButton.disabled=true;saveButton.textContent='Saving…';}
- let authUid=e?.authUid||'',secondary=null,createdUser=null,roleUpdated=false;
+ let authUid=e?.authUid||'',secondary=null,createdUser=null,roleUpdated=false,profileWritten=false;
  const previousRole=e?{role:'employee',active:true,name:e.name,employeeId:e.employeeId||'',route:Number(e.route||1),companyId:e.companyId||'',companyName:e.companyName||'',...(e.dealerUid?{dealerUid:e.dealerUid}:{}),...(e.dealerCode?{dealerCode:e.dealerCode}:{})}:null;
  try{
   const roleData={role:'employee',active:true,name:n,employeeId,route:r,companyId:companyRec?.id||companyId,companyName:companyRec?.name||dealerRec?.companyName||e?.companyName||''};
@@ -1027,7 +1027,7 @@ async function saveEmployee(){
    if(profileReady){
     const profileData={uid:authUid,name:n,employeeId,areaName,routes,companyId:roleData.companyId,companyName:roleData.companyName,updatedAt:new Date().toISOString()};
     if(dealerRec){profileData.dealerUid=dealerRec.uid;profileData.dealerCode=dealerRec.code;}
-    await kmFirestore.collection('employeeProfiles').doc(authUid).set(profileData,{merge:true});
+    await kmFirestore.collection('employeeProfiles').doc(authUid).set(profileData,{merge:true});profileWritten=true;
    }
    const batch=kmFirestore.batch();
    if(e?.employeeId&&String(e.employeeId).toLowerCase()!==employeeId.toLowerCase())batch.set(kmFirestore.collection('employeeLoginIndex').doc(String(e.employeeId).toLowerCase()),{active:false,updatedAt:new Date().toISOString()},{merge:true});
@@ -1045,7 +1045,16 @@ async function saveEmployee(){
   if(saveButton)saveButton.textContent='Save Employee';
   persist();alert('Employee তথ্য সংরক্ষণ হয়েছে।');
  }catch(err){
-  if(e&&roleUpdated&&previousRole){try{await kmFirestore.collection('userRoles').doc(authUid).set(previousRole,{merge:true});}catch(rollbackError){console.error('Employee role rollback failed',rollbackError);}}
+  if(e&&roleUpdated&&previousRole){
+   try{
+    await kmFirestore.collection('userRoles').doc(authUid).set(previousRole,{merge:true});
+    if(profileWritten){
+     const oldProfileReady=!!e.areaName&&Array.isArray(e.routes)&&e.routes.length===6&&e.routes.every(Boolean)&&new Set(e.routes.map(x=>String(x).trim().toLowerCase())).size===6;
+     if(oldProfileReady)await kmFirestore.collection('employeeProfiles').doc(authUid).set({uid:authUid,name:e.name,employeeId:e.employeeId||'',areaName:e.areaName,routes:e.routes,companyId:e.companyId||'',companyName:e.companyName||'',updatedAt:new Date().toISOString(),...(e.dealerUid?{dealerUid:e.dealerUid}:{}),...(e.dealerCode?{dealerCode:e.dealerCode}:{})},{merge:true});
+     else await kmFirestore.collection('employeeProfiles').doc(authUid).delete();
+    }
+   }catch(rollbackError){console.error('Employee role/profile rollback failed',rollbackError);}
+  }
   if(createdUser&&secondary){try{await kmFirestore.collection('employeeLoginIndex').doc(employeeId.toLowerCase()).delete();await kmFirestore.collection('employeeProfiles').doc(authUid).delete();await kmFirestore.collection('userRoles').doc(authUid).delete();await createdUser.delete();await secondary.auth().signOut();}catch(cleanupError){console.error('Orphan employee auth cleanup failed',cleanupError);}}
   alert('Employee account তৈরি/আপডেট হয়নি: '+(err.message||err)+'। কোনো error থাকলে সেটি দেখান।');
  }finally{
