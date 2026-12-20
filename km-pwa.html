@@ -974,6 +974,7 @@ function clearData(){if(!kmRequireRole('admin'))return;if(confirm('Are you sure?
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 let editingEmployeeId=null;let isSavingEmployee=false;
+function kmEmployeeSaveStep(button,label){if(button){button.disabled=true;button.textContent=label;}const status=document.getElementById('kmSyncStatus');if(status)status.textContent=label;}
 function parseSkuTargets(raw){return String(raw||'').split(/\n/).map(line=>{const m=line.match(/^\s*(.+?)\s*=\s*(\d+(?:\.\d+)?)\s*$/);if(!m)return null;const productName=m[1].trim(),product=db.products.find(p=>p.name.trim().toLowerCase()===productName.toLowerCase());return {productName,productId:product?Number(product.id):null,target:Number(m[2])}}).filter(Boolean)}
 function nextEmployeeCode(){const max=db.employees.reduce((m,e)=>{const n=Number(String(e.employeeId||'').replace(/^EMP-/,'').replace(/\D/g,''));return Number.isFinite(n)?Math.max(m,n):m;},0);return 'EMP-'+String(max+1).padStart(3,'0');}
 function renderEmployeeTargetSetup(){const sel=document.getElementById('targetEmployeeSelect');if(!sel)return;const old=sel.value,html='<option value="">Employee নির্বাচন করুন</option>'+db.employees.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+' • '+esc(e.employeeId||'')+'</option>').join('');kmSetSelectOptions(sel,html,db.employees.some(e=>String(e.id)===String(old))?old:'');if(document.activeElement!==sel&&!['targetSalesAmount','targetNewShopAmount','targetSkuAmount'].includes(document.activeElement?.id))loadEmployeeTargetForm();}
@@ -1006,11 +1007,14 @@ async function saveEmployee(){
  if(!e&&(!email||password.length<6)){alert('নতুন Employee-এর Login Email এবং কমপক্ষে ৬ অক্ষরের Password দিন।');return;}
  isSavingEmployee=true;
  const saveButton=document.querySelector('#adminEmployeeSetup button.primary');
- 
- if(saveButton){saveButton.disabled=true;saveButton.textContent='Saving…';}
+ const wasEditing=!!e;let saveStage='Firebase সংযোগ যাচাই';
+ kmEmployeeSaveStep(saveButton,'সংযোগ যাচাই হচ্ছে…');
  let authUid=e?.authUid||'',secondary=null,createdUser=null,roleUpdated=false,profileWritten=false;
  const previousRole=e?{role:'employee',active:true,name:e.name,employeeId:e.employeeId||'',route:Number(e.route||1),companyId:e.companyId||'',companyName:e.companyName||'',...(e.dealerUid?{dealerUid:e.dealerUid}:{}),...(e.dealerCode?{dealerCode:e.dealerCode}:{})}:null;
  try{
+  if(!kmFirestore||!kmAuth?.currentUser)throw new Error('Admin Firebase session পাওয়া যায়নি। আবার Admin হিসেবে লগইন করুন।');
+  if(!navigator.onLine)throw new Error('ইন্টারনেট সংযোগ নেই। Employee আপডেটের জন্য ইন্টারনেট চালু করুন।');
+  saveStage='Employee ID যাচাই';kmEmployeeSaveStep(saveButton,'Employee ID যাচাই হচ্ছে…');
   const targetIndexSnap=await kmFirestore.collection('employeeLoginIndex').doc(employeeId.toLowerCase()).get();
   if(targetIndexSnap.exists&&String(targetIndexSnap.data().uid||'')!==String(authUid||''))throw new Error('এই Employee ID অন্য একটি অ্যাকাউন্টের সঙ্গে যুক্ত। পুরোনো ID পুনরায় ব্যবহার করা যাবে না।');
   const roleData={role:'employee',active:true,name:n,employeeId,route:r,companyId:companyRec?.id||companyId,companyName:companyRec?.name||dealerRec?.companyName||e?.companyName||''};
@@ -1025,17 +1029,21 @@ async function saveEmployee(){
    if(dealerRec){profileData.dealerUid=dealerRec.uid;profileData.dealerCode=dealerRec.code;}
    await kmFirestore.collection('employeeProfiles').doc(authUid).set(profileData);
   }else{
+   saveStage='Employee role আপডেট';kmEmployeeSaveStep(saveButton,'অ্যাকাউন্ট আপডেট হচ্ছে…');
    await kmFirestore.collection('userRoles').doc(authUid).set(roleData,{merge:true});roleUpdated=true;
    if(profileReady){
+    saveStage='Employee profile আপডেট';kmEmployeeSaveStep(saveButton,'এরিয়া ও রুট আপডেট হচ্ছে…');
     const profileData={uid:authUid,name:n,employeeId,areaName,routes,companyId:roleData.companyId,companyName:roleData.companyName,updatedAt:new Date().toISOString()};
     if(dealerRec){profileData.dealerUid=dealerRec.uid;profileData.dealerCode=dealerRec.code;}
     await kmFirestore.collection('employeeProfiles').doc(authUid).set(profileData,{merge:true});profileWritten=true;
    }
+   saveStage='Employee ID login index আপডেট';kmEmployeeSaveStep(saveButton,'লগইন তথ্য আপডেট হচ্ছে…');
    const batch=kmFirestore.batch();
    if(e?.employeeId&&String(e.employeeId).toLowerCase()!==employeeId.toLowerCase())batch.set(kmFirestore.collection('employeeLoginIndex').doc(String(e.employeeId).toLowerCase()),{active:false,updatedAt:new Date().toISOString()},{merge:true});
    batch.set(kmFirestore.collection('employeeLoginIndex').doc(employeeId.toLowerCase()),{uid:authUid,email:email.toLowerCase(),employeeId,active:true,updatedAt:new Date().toISOString()},{merge:true});
    await batch.commit();
   }
+  saveStage='ডিভাইসে তথ্য সংরক্ষণ';kmEmployeeSaveStep(saveButton,'তথ্য সংরক্ষণ হচ্ছে…');
   if(secondary&&createdUser)await secondary.auth().signOut();
   const employeeData={name:n,employeeId,route:r,authUid,email,dealerUid:dealerRec?.uid||e?.dealerUid||'',dealerCode:dealerRec?.code||e?.dealerCode||'',companyId:roleData.companyId,companyName:roleData.companyName,areaName,routes};
   if(e)Object.assign(e,employeeData);
@@ -1058,10 +1066,12 @@ async function saveEmployee(){
    }catch(rollbackError){console.error('Employee role/profile rollback failed',rollbackError);}
   }
   if(createdUser&&secondary){try{await kmFirestore.collection('employeeLoginIndex').doc(employeeId.toLowerCase()).delete();await kmFirestore.collection('employeeProfiles').doc(authUid).delete();await kmFirestore.collection('userRoles').doc(authUid).delete();await createdUser.delete();await secondary.auth().signOut();}catch(cleanupError){console.error('Orphan employee auth cleanup failed',cleanupError);}}
-  alert('Employee account তৈরি/আপডেট হয়নি: '+(err.message||err)+'। কোনো error থাকলে সেটি দেখান।');
+  console.error('KM employee save failed at stage:',saveStage,err);
+  alert('Employee আপডেট হয়নি। ব্যর্থ ধাপ: '+saveStage+'। কারণ: '+(err.message||err)+'। ইন্টারনেট/Firebase সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
  }finally{
   isSavingEmployee=false;
-  if(saveButton){saveButton.disabled=false;saveButton.textContent=editingEmployeeId?'Update Employee':'Save Employee';}
+  if(saveButton){saveButton.disabled=false;saveButton.textContent=wasEditing?'Update Employee':'Save Employee';}
+  const status=document.getElementById('kmSyncStatus');if(status&&status.textContent.includes('হচ্ছে'))status.textContent='প্রস্তুত';
  }
 }
 function editEmployee(id){
