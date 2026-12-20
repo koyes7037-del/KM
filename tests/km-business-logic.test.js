@@ -162,7 +162,7 @@ for (const required of ['renderOutletDirectory', 'chooseBillProduct', 'updateLin
     'Editing an employee must preserve the existing area when unchanged');
   assert.match(html, /const enteredRoutes=\[1,2,3,4,5,6\]\.map\(i=>input\('empRouteName'\+i\)\.value\.trim\(\)\)/,
     'Employee route fields must be read consistently');
-  assert.match(html, /const routeAssignmentTouched=!!e&&\(input\('empAreaName'\)\.value\.trim\(\)!==String\(e\.areaName\|\|' '\)\.trim\(\)\|\|enteredRoutes\.some\(\(value,index\)=>value!==String\(oldRoutes\[index\]\|\|' '\)\.trim\(\)\)\)/,
+  assert.match(html, /const routeAssignmentTouched=!!e&&\(input\('empAreaName'\)\.value\.trim\(\)!==String\(e\.areaName\|\|''\)\.trim\(\)\|\|enteredRoutes\.some\(\(value,index\)=>value!==String\(oldRoutes\[index\]\|\|''\)\.trim\(\)\)\)/,
     'ID-only edits must not require legacy route fields to be re-entered');
   assert.match(html, /empEmail\.readOnly=true/,
     'Existing Firebase Authentication email must not be changed through a login-index-only edit');
