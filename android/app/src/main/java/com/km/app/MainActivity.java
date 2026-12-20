@@ -26,6 +26,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.webkit.WebViewAssetLoader;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
@@ -39,6 +40,7 @@ import java.util.ArrayList;
 public class MainActivity extends Activity {
     private FrameLayout root;
     private WebView mainView;
+    private WebViewAssetLoader assetLoader;
     private final ArrayList<WebView> popupViews = new ArrayList<>();
 
     @Override public void onCreate(Bundle state) {
@@ -55,6 +57,10 @@ public class MainActivity extends Activity {
         root.setFitsSystemWindows(true);
         setContentView(root);
 
+        assetLoader = new WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
+
         mainView = new WebView(this);
         // Work around black WebView surfaces on some Android GPU/driver combinations.
         mainView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
@@ -65,15 +71,21 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            settings.setAllowFileAccessFromFileURLs(true);
-            settings.setAllowUniversalAccessFromFileURLs(true);
-        }
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
         settings.setSupportMultipleWindows(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         mainView.setWebViewClient(new WebViewClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(
+                    WebView view, android.webkit.WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(
+                    WebView view, String url) {
+                return assetLoader.shouldInterceptRequest(Uri.parse(url));
+            }
+
             @Override public void onReceivedError(WebView view,
                     android.webkit.WebResourceRequest request,
                     android.webkit.WebResourceError error) {
@@ -125,7 +137,7 @@ public class MainActivity extends Activity {
             }
         });
         mainView.setVisibility(View.VISIBLE);
-        mainView.loadUrl("file:///android_asset/km-pwa.html");
+        mainView.loadUrl("https://appassets.androidplatform.net/assets/km-pwa.html");
     }
 
     private final class InvoicePrintBridge {
