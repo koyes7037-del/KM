@@ -517,6 +517,20 @@ button,.shortcut,.card{transition:none!important}
 button,.shortcut{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>
 
+
+<style id="km-fast-tap">
+/* Make dashboard icon taps register immediately in Android WebView. */
+.home-shortcuts .shortcut,nav button,button{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.home-shortcuts .shortcut .ico,
+.home-shortcuts .shortcut .ico svg,
+.home-shortcuts .shortcut span{pointer-events:none}
+.home-shortcuts .shortcut:active{transform:none!important;transition:none!important}
+.home-shortcuts .shortcut{transition:none!important}
+nav button:active,button:active{transition:none!important}
+</style>
 </head>
 <body class="auth-locked">
 
