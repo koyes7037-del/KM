@@ -1005,7 +1005,7 @@ async function saveEmployee(){
  
  if(saveButton){saveButton.disabled=true;saveButton.textContent='Saving…';}
  let authUid=e?.authUid||'',secondary=null,createdUser=null,roleUpdated=false;
- const previousRole=e?{role:'employee',active:true,name:e.name,employeeId:e.employeeId||'',route:Number(e.route||1),companyId:e.companyId||'',companyName:e.companyName||''}:null;
+ const previousRole=e?{role:'employee',active:true,name:e.name,employeeId:e.employeeId||'',route:Number(e.route||1),companyId:e.companyId||'',companyName:e.companyName||'',...(e.dealerUid?{dealerUid:e.dealerUid}:{}),...(e.dealerCode?{dealerCode:e.dealerCode}:{})}:null;
  try{
   const roleData={role:'employee',active:true,name:n,employeeId,route:r,companyId:companyRec?.id||companyId,companyName:companyRec?.name||dealerRec?.companyName||e?.companyName||''};
   if(dealerRec){roleData.dealerUid=dealerRec.uid;roleData.dealerCode=dealerRec.code;if(!roleData.companyId&&dealerRec.companyId){roleData.companyId=dealerRec.companyId;roleData.companyName=dealerRec.companyName||getCompany(dealerRec.companyId)?.name||'';}}
@@ -1123,7 +1123,7 @@ async function reviewDeliveryConfirmation(id,approve){
  }catch(err){alert('ডেলিভারি পর্যালোচনা করা যায়নি: '+(err.message||err));}
 }
 function renderOrders(){
- if(kmCurrentRole==='admin'){const ds=document.getElementById('empDealer');if(ds){const old=ds.value;ds.innerHTML='<option value="">ডিলার নির্বাচন করুন</option>'+(db.dealers||[]).map(d=>'<option value="'+esc(d.uid)+'">'+esc(d.code)+' • '+esc(d.name)+'</option>').join('');if(old)ds.value=old;}}
+ if(kmCurrentRole==='admin'){const ds=document.getElementById('empDealer');if(ds){const old=ds.value,html='<option value="">ডিলার নির্বাচন করুন</option>'+(db.dealers||[]).filter(d=>d.active!==false).map(d=>'<option value="'+esc(d.uid)+'">'+esc(d.code)+' • '+esc(d.name)+'</option>').join('');kmSetSelectOptions(ds,html,old);}}
  var oe=document.getElementById('orderEmployee'),oo=document.getElementById('orderOutlet'),op=document.getElementById('orderProduct'),or=document.getElementById('orderRoute');
  if(oe){const old=oe.value,html=kmCurrentRole==='employee'?'<option value="'+esc(kmCurrentProfile?.name||'')+'">'+esc(kmCurrentProfile?.name||'')+'</option>':'<option value="">Select Employee</option>'+db.employees.map(e=>'<option value="'+esc(e.name)+'">'+esc(e.name)+'</option>').join('');kmSetSelectOptions(oe,html,old);}
  var allowedRoutes=Array.isArray(kmCurrentProfile?.routes)?kmCurrentProfile.routes:[];
@@ -1173,7 +1173,7 @@ function employeeMonthlyAchievement(){
 function saveEmployeeAreaRoutes(){alert('এরিয়া ও রুট শুধুমাত্র Admin নির্ধারণ করতে পারবেন।');}
 function renderEmployeeAreaForm(){const p=kmCurrentProfile||{},routes=Array.isArray(p.routes)?p.routes:[],box=document.getElementById('employeeAssignedRoutes');if(box)box.innerHTML=p.areaName&&routes.length===6?'এরিয়া: <b>'+esc(p.areaName)+'</b><ol>'+routes.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ol>':'Admin এখনো এরিয়া ও ছয়টি রুট নির্ধারণ করেননি।';const wrap=document.getElementById('employeeOutletRouteWrap'),sel=document.getElementById('employeeOutletRoute');if(wrap&&sel){wrap.hidden=kmCurrentRole!=='employee';const prev=sel.value;sel.innerHTML='<option value="">রুট নির্বাচন করুন</option>'+routes.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join('');if(routes.includes(prev))sel.value=prev;}}
 function renderOperations(){
- renderDealerAdminList();renderEmployeeTargetSetup();const dealerSelect=document.getElementById('empDealer');if(dealerSelect){const previous=dealerSelect.value,html='<option value="">ডিলার নির্বাচন করুন</option>'+(db.dealers||[]).filter(d=>d.active!==false).map(d=>'<option value="'+esc(d.uid)+'">'+esc(d.code)+' • '+esc(d.name)+'</option>').join('');if(dealerSelect.innerHTML!==html)dealerSelect.innerHTML=html;if(previous)dealerSelect.value=previous;}var a=document.getElementById('employeeStats');if(!a)return;
+ renderDealerAdminList();renderEmployeeTargetSetup();const dealerSelect=document.getElementById('empDealer');if(dealerSelect){const previous=dealerSelect.value,html='<option value="">ডিলার নির্বাচন করুন</option>'+(db.dealers||[]).filter(d=>d.active!==false).map(d=>'<option value="'+esc(d.uid)+'">'+esc(d.code)+' • '+esc(d.name)+'</option>').join('');kmSetSelectOptions(dealerSelect,html,previous);}var a=document.getElementById('employeeStats');if(!a)return;
  var by=document.getElementById('outEnteredBy');
  if(by){const prev=by.value,html='<option value="">Select Employee / Admin</option><option value="Admin">Admin</option>'+db.employees.map(e=>'<option value="'+esc(e.name)+'">'+esc(e.name)+'</option>').join('');kmSetSelectOptions(by,html,prev);}
  {const prev=employee.value,html='<option value="Admin">Admin</option>'+db.employees.map(e=>'<option value="'+esc(e.name)+'">'+esc(e.name)+'</option>').join('');kmSetSelectOptions(employee,html,prev);}
