@@ -11,8 +11,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Message;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.CancellationSignal;
 import android.os.ParcelFileDescriptor;
 import android.print.PrintAttributes;
@@ -25,14 +23,11 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
-import android.webkit.ConsoleMessage;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
-import android.widget.TextView;
-import android.graphics.drawable.GradientDrawable;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -44,9 +39,6 @@ import java.util.ArrayList;
 public class MainActivity extends Activity {
     private FrameLayout root;
     private WebView mainView;
-    private TextView startupView;
-    private final Handler startupHandler = new Handler(Looper.getMainLooper());
-    private final Runnable startupTimeout = () -> showStartupError();
     private final ArrayList<WebView> popupViews = new ArrayList<>();
 
     @Override public void onCreate(Bundle state) {
@@ -59,14 +51,14 @@ public class MainActivity extends Activity {
         window.getDecorView().setSystemUiVisibility(flags);
 
         root = new FrameLayout(this);
+        // Use the platform's normal content insets for broad device compatibility.
         root.setFitsSystemWindows(true);
-        root.setBackgroundColor(Color.rgb(242, 246, 251));
         setContentView(root);
 
         mainView = new WebView(this);
-        // Keep WebView on Android's hardware-accelerated rendering path.
-        mainView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        mainView.setBackgroundColor(Color.rgb(242, 246, 251));
+        // Work around black WebView surfaces on some Android GPU/driver combinations.
+        mainView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        mainView.setBackgroundColor(Color.WHITE);
         root.addView(mainView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         WebSettings settings = mainView.getSettings();
@@ -82,23 +74,17 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         mainView.setWebViewClient(new WebViewClient() {
-            @Override public void onPageFinished(WebView view, String url) {
-                startupHandler.removeCallbacks(startupTimeout);
-                if (startupView != null) { root.removeView(startupView); startupView = null; }
-            }
             @Override public void onReceivedError(WebView view,
                     android.webkit.WebResourceRequest request,
                     android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) {
-                    showStartupError();
+                    Toast.makeText(MainActivity.this,
+                        "KM খুলতে সমস্যা হচ্ছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার খুলুন।",
+                        Toast.LENGTH_LONG).show();
                 }
             }
         });
         mainView.setWebChromeClient(new WebChromeClient() {
-            @Override public boolean onConsoleMessage(ConsoleMessage message) {
-                android.util.Log.e("KM-WebView", message.message() + " (" + message.lineNumber() + ")");
-                return true;
-            }
             @Override public boolean onCreateWindow(WebView view, boolean isDialog,
                     boolean isUserGesture, Message resultMsg) {
                 WebView popup = new WebView(MainActivity.this);
@@ -139,33 +125,7 @@ public class MainActivity extends Activity {
             }
         });
         mainView.setVisibility(View.VISIBLE);
-        showStartupSplash();
-        startupHandler.postDelayed(startupTimeout, 18000);
         mainView.loadUrl("file:///android_asset/km-pwa.html");
-    }
-
-
-    private void showStartupSplash() {
-        startupView = new TextView(this);
-        startupView.setText("KM\\nWHOLESALE MANAGEMENT\\n\\nঅ্যাপ চালু হচ্ছে…");
-        startupView.setTextColor(Color.WHITE);
-        startupView.setTextSize(18);
-        startupView.setGravity(android.view.Gravity.CENTER);
-        startupView.setLineSpacing(8f, 1.1f);
-        startupView.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
-        GradientDrawable bg = new GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            new int[]{Color.rgb(16, 45, 73), Color.rgb(29, 82, 120), Color.rgb(21, 155, 152)});
-        bg.setCornerRadius(0);
-        startupView.setBackground(bg);
-        root.addView(startupView, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-    }
-
-    private void showStartupError() {
-        if (mainView == null) return;
-        String errorPage = "<!doctype html><html lang='bn'><meta name='viewport' content='width=device-width,initial-scale=1'><body style='margin:0;background:linear-gradient(145deg,#102d49,#159b98);font-family:Arial,sans-serif;color:white;min-height:100vh;display:grid;place-items:center;text-align:center'><main style='padding:28px'><div style='font-size:38px;font-weight:900;letter-spacing:3px'>KM</div><h2>অ্যাপ চালু হতে সমস্যা হয়েছে</h2><p>ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p><button onclick='location.reload()' style='padding:14px 24px;border:0;border-radius:12px;background:white;color:#173b5f;font-size:16px;font-weight:bold'>আবার চেষ্টা করুন</button></main></body></html>";
-        mainView.loadDataWithBaseURL("file:///android_asset/", errorPage, "text/html", "UTF-8", null);
     }
 
     private final class InvoicePrintBridge {
