@@ -170,6 +170,18 @@ for (const required of ['renderOutletDirectory', 'chooseBillProduct', 'updateLin
     'Invoice number must be available to the linked-order branch');
   assert.match(html, /invoiceNo=nextInvoiceNo\(companyId\)/,
     'New invoice number must be assigned in the create branch');
+  assert.match(html, /kmSetSelectOptions\(sel,html,routes\.includes\(prev\)\?prev:''\)/,
+    'Employee route selector must preserve its selected value without rebuilding unchanged options');
+  assert.match(html, /kmSetSelectOptions\(sel,html,bills\.some\(b=>String\(b\.id\)===previous\)\?previous:''\)/,
+    'Return invoice selector must preserve its selected value');
+  assert.match(html, /kmSetSelectOptions\(sel,html,items\.some\(i=>String\(i\.id\?\?i\.name\)===previous\)\?previous:''\)/,
+    'Return product selector must preserve its selected value');
+  assert.match(html, /profileWritten=false/,
+    'Employee profile writes must be tracked for rollback after partial failures');
+  assert.match(html, /Employee role\/profile rollback failed/,
+    'Employee role and profile must be rolled back if a later login-index write fails');
+  assert.match(html, /catch\(storageError\)\{console\.error\('KM slab history local save failed'/,
+    'Slab finalization must not crash the app when device storage is full');
 }
 
 console.log('KM business calculation tests passed.');
