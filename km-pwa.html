@@ -989,7 +989,7 @@ async function saveEmployee(){
  const areaName=input('empAreaName').value.trim()||(e?.areaName||'');
  const oldRoutes=Array.isArray(e?.routes)?e.routes:[];
  const enteredRoutes=[1,2,3,4,5,6].map(i=>input('empRouteName'+i).value.trim());
- const routeAssignmentTouched=!!input('empAreaName').value.trim()||enteredRoutes.some(Boolean);
+ const routeAssignmentTouched=!!e&&(input('empAreaName').value.trim()!==String(e.areaName||'').trim()||enteredRoutes.some((value,index)=>value!==String(oldRoutes[index]||'').trim()));
  const routes=enteredRoutes.map((value,index)=>value||(oldRoutes[index]||'').trim());
  const dealerUid=input('empDealer')?.value||e?.dealerUid||'';
  const dealerRec=(db.dealers||[]).find(d=>String(d.uid)===String(dealerUid));
