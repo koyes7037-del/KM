@@ -182,6 +182,10 @@ for (const required of ['renderOutletDirectory', 'chooseBillProduct', 'updateLin
     'Employee role and profile must be rolled back if a later login-index write fails');
   assert.match(html, /catch\(storageError\)\{console\.error\('KM slab history local save failed'/,
     'Slab finalization must not crash the app when device storage is full');
+  assert.match(html, /orderStatus=order&&order\.status==='Billed'\?'Approved':\(order\?\.status\|\|'Approved'\)/,
+    'Deleting an invoice must preserve Delivered status while allowing the linked order to be re-billed');
+  assert.match(html, /delete order\.invoiceNo;delete order\.billedAt/,
+    'Deleting an invoice must clear its linked order invoice reference');
 }
 
 console.log('KM business calculation tests passed.');
