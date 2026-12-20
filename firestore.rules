@@ -102,21 +102,15 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (isEmployee() && resource.data.createdBy == request.auth.uid)
         || (isDealer() && resource.data.dealerUid == request.auth.uid);
+      // Dealer may edit only order memo while pending. Delivery status is Admin-only.
       allow update: if isAdmin()
         || (isDealer() && resource.data.dealerUid == request.auth.uid
-          && (
-            (resource.data.status == 'Pending Dealer Review'
-              && request.resource.data.status == resource.data.status
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items','total','memoEditedAt','memoEditedBy'])
-              && request.resource.data.items is list
-              && request.resource.data.total is number
-              && request.resource.data.memoEditedBy == request.auth.uid)
-            ||
-            (request.resource.data.status == 'Delivered'
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','invoiceNo','dealerInvoiceNo','deliveredAt','deliveryConfirmedBy','items','total'])
-              && request.resource.data.deliveryConfirmedBy is string
-              && request.resource.data.deliveredAt is string)
-          ));
+          && resource.data.status == 'Pending Dealer Review'
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items','total','memoEditedAt','memoEditedBy'])
+          && request.resource.data.items is list
+          && request.resource.data.total is number
+          && request.resource.data.memoEditedBy == request.auth.uid);
       allow delete: if isAdmin();
     }
 
@@ -125,9 +119,17 @@ service cloud.firestore {
     match /deliveryConfirmations/{confirmationId} {
       allow create: if isEmployee()
         && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.employeeUid == request.auth.uid
         && request.resource.data.status == 'Pending Admin Review'
         && request.resource.data.billId is number
-        && request.resource.data.employee is string;
+        && request.resource.data.billId > 0
+        && request.resource.data.invoiceNo is string
+        && request.resource.data.outletId is number
+        && request.resource.data.employee is string
+        && request.resource.data.employee == get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.name
+        && request.resource.data.employeeId == get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.employeeId
+        && request.resource.data.areaName == get(/databases/$(database)/documents/employeeProfiles/$(request.auth.uid)).data.areaName
+        && request.resource.data.route in get(/databases/$(database)/documents/employeeProfiles/$(request.auth.uid)).data.routes;
       allow read: if isAdmin()
         || (isEmployee() && resource.data.createdBy == request.auth.uid);
       allow update, delete: if isAdmin();
