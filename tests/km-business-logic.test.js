@@ -152,4 +152,22 @@ for (const required of ['renderOutletDirectory', 'chooseBillProduct', 'updateLin
   assert.ok(html.includes('function ' + required + '('), 'Missing new KM feature: ' + required);
 }
 
+
+{
+  assert.match(html, /id="empCode" value="" placeholder="নতুন আইডি অটো তৈরি হবে"/,
+    'New employee ID field must start empty so auto-generation is used');
+  assert.match(html, /let isSavingEmployee=false/,
+    'Employee saves must prevent duplicate submissions');
+  assert.match(html, /const areaName=input\('empAreaName'\)\.value\.trim\(\)\|\|\(e\?\.areaName\|\|''\)/,
+    'Editing an employee must preserve the existing area when unchanged');
+  assert.match(html, /const routes=\[1,2,3,4,5,6\]\.map\(i=>input\('empRouteName'\+i\)\.value\.trim\(\)\|\|\(oldRoutes\[i-1\]\|\|''\)\.trim\(\)\)/,
+    'Editing an employee must preserve existing routes when unchanged');
+  assert.match(html, /empEmail\.readOnly=true/,
+    'Existing Firebase Authentication email must not be changed through a login-index-only edit');
+  assert.match(html, /let invoiceNo=existing\?\.invoiceNo\|\|''/,
+    'Invoice number must be available to the linked-order branch');
+  assert.match(html, /invoiceNo=nextInvoiceNo\(companyId\)/,
+    'New invoice number must be assigned in the create branch');
+}
+
 console.log('KM business calculation tests passed.');
