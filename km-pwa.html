@@ -532,17 +532,19 @@ button,.shortcut{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 nav button:active,button:active{transition:none!important}
 </style>
 <style id="km-stop-dashboard-flicker">
-/* Android WebView stability: remove animated and deferred/contained paints from every screen. */
+/* App-wide Android WebView stability: all tabs, Settings cards, forms, lists and dialogs. */
 html,body{scroll-behavior:auto!important}
-.panel,.panel.active,.panel *,
-.panel::before,.panel::after,.panel *::before,.panel *::after,
-.card,.dashboard-card,.home-shortcuts .shortcut,
-nav button,button,input,select,textarea{
+*,*::before,*::after{
   animation:none!important;
+  animation-duration:0s!important;
+  animation-iteration-count:1!important;
   transition:none!important;
+  scroll-behavior:auto!important;
 }
-.panel,.panel.active,.card,.dashboard-card,
-.panel *,.panel *::before,.panel *::after{
+.panel,.panel.active,.panel:not(.active),
+.card,.dashboard-card,.home-shortcuts .shortcut,
+main,header,nav,section,article,form,
+input,select,textarea,button{
   content-visibility:visible!important;
   contain:none!important;
 }
