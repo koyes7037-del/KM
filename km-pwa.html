@@ -1002,7 +1002,7 @@ async function saveEmployee(){
  if(!e&&(!email||password.length<6)){alert('নতুন Employee-এর Login Email এবং কমপক্ষে ৬ অক্ষরের Password দিন।');return;}
  isSavingEmployee=true;
  const saveButton=document.querySelector('#adminEmployeeSetup button.primary');
- const originalButtonText=saveButton?.textContent||'Save Employee';
+ 
  if(saveButton){saveButton.disabled=true;saveButton.textContent='Saving…';}
  let authUid=e?.authUid||'',secondary=null,createdUser=null,roleUpdated=false;
  const previousRole=e?{role:'employee',active:true,name:e.name,employeeId:e.employeeId||'',route:Number(e.route||1),companyId:e.companyId||'',companyName:e.companyName||''}:null;
@@ -1015,6 +1015,9 @@ async function saveEmployee(){
    createdUser=credential.user;authUid=createdUser.uid;
    await kmFirestore.collection('userRoles').doc(authUid).set(roleData);roleUpdated=true;
    await kmFirestore.collection('employeeLoginIndex').doc(employeeId.toLowerCase()).set({uid:authUid,email:email.toLowerCase(),employeeId,active:true,updatedAt:new Date().toISOString()});
+   const profileData={uid:authUid,name:n,employeeId,areaName,routes,companyId:roleData.companyId,companyName:roleData.companyName,updatedAt:new Date().toISOString()};
+   if(dealerRec){profileData.dealerUid=dealerRec.uid;profileData.dealerCode=dealerRec.code;}
+   await kmFirestore.collection('employeeProfiles').doc(authUid).set(profileData);
   }else{
    await kmFirestore.collection('userRoles').doc(authUid).set(roleData,{merge:true});roleUpdated=true;
    const profileReady=areaName&&routes.length===6&&routes.every(Boolean)&&new Set(routes.map(x=>x.toLowerCase())).size===6;
@@ -1040,11 +1043,11 @@ async function saveEmployee(){
   persist();alert('Employee তথ্য সংরক্ষণ হয়েছে।');
  }catch(err){
   if(e&&roleUpdated&&previousRole){try{await kmFirestore.collection('userRoles').doc(authUid).set(previousRole,{merge:true});}catch(rollbackError){console.error('Employee role rollback failed',rollbackError);}}
-  if(createdUser&&secondary){try{await createdUser.delete();await secondary.auth().signOut();}catch(cleanupError){console.error('Orphan employee auth cleanup failed',cleanupError);}}
+  if(createdUser&&secondary){try{await kmFirestore.collection('employeeLoginIndex').doc(employeeId.toLowerCase()).delete();await kmFirestore.collection('employeeProfiles').doc(authUid).delete();await kmFirestore.collection('userRoles').doc(authUid).delete();await createdUser.delete();await secondary.auth().signOut();}catch(cleanupError){console.error('Orphan employee auth cleanup failed',cleanupError);}}
   alert('Employee account তৈরি/আপডেট হয়নি: '+(err.message||err)+'। কোনো error থাকলে সেটি দেখান।');
  }finally{
   isSavingEmployee=false;
-  if(saveButton){saveButton.disabled=false;saveButton.textContent=editingEmployeeId?'Update Employee':originalButtonText;}
+  if(saveButton){saveButton.disabled=false;saveButton.textContent=editingEmployeeId?'Update Employee':'Save Employee';}
  }
 }
 function editEmployee(id){
