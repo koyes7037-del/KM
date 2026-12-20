@@ -48,7 +48,18 @@ service cloud.firestore {
 
     match /dealerData/{uid} {
       allow read: if isAdmin() || (isDealer() && request.auth.uid == uid);
-      allow write: if isDealer() && request.auth.uid == uid;
+      // Dealer records are append-only: existing receipts cannot be removed or edited,
+      // and client-side dealer bills are not accepted as authoritative financial records.
+      allow create: if isDealer() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['receives','updatedAt'])
+        && request.resource.data.receives is list
+        && request.resource.data.updatedAt is string;
+      allow update: if isDealer() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['receives','updatedAt'])
+        && request.resource.data.receives is list
+        && request.resource.data.receives.toSet().hasAll(resource.data.receives.toSet())
+        && request.resource.data.updatedAt is string;
+      allow delete: if false;
     }
 
     // Employees can add their own outlets directly; Admin receives them in shared data.
