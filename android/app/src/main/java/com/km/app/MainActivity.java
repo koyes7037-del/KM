@@ -56,6 +56,8 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         mainView = new WebView(this);
+        // Work around black WebView surfaces on some Android GPU/driver combinations.
+        mainView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         mainView.setBackgroundColor(Color.WHITE);
         root.addView(mainView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -63,6 +65,12 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+            settings.setAllowFileAccessFromFileURLs(true);
+            settings.setAllowUniversalAccessFromFileURLs(true);
+        }
         settings.setSupportMultipleWindows(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         mainView.setWebViewClient(new WebViewClient() {
@@ -116,6 +124,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        mainView.setVisibility(View.VISIBLE);
         mainView.loadUrl("file:///android_asset/km-pwa.html");
     }
 
