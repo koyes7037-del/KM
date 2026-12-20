@@ -1264,8 +1264,6 @@ function kmIsNativeDropdown(el){return !!(el&&el.tagName==='SELECT');}
 function kmReleaseNativeDropdown(){
  clearTimeout(kmDropdownCloseTimer);
  kmDropdownCloseTimer=setTimeout(()=>{
-  const active=document.activeElement;
-  if(kmIsNativeDropdown(active))return;
   kmNativeDropdownOpen=false;
   if(kmDropdownRefreshPending){
    kmDropdownRefreshPending=false;
