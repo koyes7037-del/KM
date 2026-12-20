@@ -531,6 +531,16 @@ button,.shortcut{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .home-shortcuts .shortcut{transition:none!important}
 nav button:active,button:active{transition:none!important}
 </style>
+<style id="km-stop-dashboard-flicker">
+/* Keep dashboard and every section visually stable; avoid repeated fade/repaint flashes. */
+.panel,.panel.active,.home-shortcuts .shortcut,nav button,
+.card,.dashboard-card,button,input,select,textarea,
+.panel *,.panel *::before,.panel *::after{
+  animation:none!important;
+  transition:none!important;
+}
+html{scroll-behavior:auto!important}
+</style>
 </head>
 <body class="auth-locked">
 
