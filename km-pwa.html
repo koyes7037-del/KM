@@ -87,6 +87,22 @@ body{padding-bottom:0!important}
 </style>
 
 <style>
+/* Item discount inputs: equal sizing and a clean, consistent gold border */
+.item .row{display:flex;align-items:flex-end;gap:10px;flex-wrap:nowrap}
+.item .row>div{flex:1 1 0;min-width:0}
+.item .row>div label{min-height:34px;display:flex;align-items:flex-end;line-height:1.25}
+.item .row input[type="number"]{
+ width:100%;height:46px;min-height:46px;box-sizing:border-box;
+ display:block;margin:0;padding:10px 11px;
+ border:1.5px solid #c49a24;border-radius:9px;
+ outline:none;box-shadow:none;background:#fff;
+}
+.item .row input[type="number"]:focus{
+ border-color:#a97d08;outline:2px solid rgba(196,154,36,.24);
+ outline-offset:0;box-shadow:none;
+}
+@media(max-width:360px){.item .row{gap:7px}.item .row>div label{font-size:12px}}
+
 /* Valuation soft-lavender featured surface */
 html,body{background:#e6ddf2!important}
 main{background:transparent!important}
