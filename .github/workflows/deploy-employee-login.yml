@@ -1,4 +1,4 @@
-name: Deploy Employee ID Login Function
+name: Deploy Employee and Profile Sync Functions
 
 on:
   workflow_dispatch:
@@ -35,5 +35,5 @@ jobs:
       - name: Install function dependencies
         run: npm --prefix functions install
 
-      - name: Deploy Employee ID login function
-        run: firebase deploy --only functions:employeeIdLogin --project km-wholesale-7dbb4 --non-interactive
+      - name: Deploy Employee login and profile sync functions
+        run: firebase deploy --only functions:employeeIdLogin,functions:syncEmployeeProfile --project km-wholesale-7dbb4 --non-interactive
