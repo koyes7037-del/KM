@@ -33,3 +33,27 @@ exports.employeeIdLogin=onCall({cors:true,region:'us-central1',maxInstances:10},
     throw new HttpsError('unauthenticated','Employee ID অথবা পাসওয়ার্ড সঠিক নয়।');
   }
 });
+exports.syncEmployeeProfile=onCall({cors:true,region:'us-central1',maxInstances:10},async(request)=>{
+  if(!request.auth) throw new HttpsError('unauthenticated','Please sign in as Admin.');
+  const caller=await db.collection('userRoles').doc(request.auth.uid).get();
+  if(!caller.exists||caller.data().role!=='admin'||caller.data().active!==true){
+    throw new HttpsError('permission-denied','Only an active KM Admin can update employee profiles.');
+  }
+  const oldName=String(request.data?.oldName||'').trim();
+  const newName=String(request.data?.newName||'').trim();
+  const route=Number(request.data?.route);
+  const target=Number(request.data?.target);
+  if(!oldName||!newName||!Number.isInteger(route)||route<1||route>6||!Number.isFinite(target)||target<0){
+    throw new HttpsError('invalid-argument','Employee profile details are invalid.');
+  }
+  const matches=await db.collection('userRoles').where('role','==','employee').where('name','==',oldName).get();
+  if(matches.size!==1){
+    throw new HttpsError('failed-precondition',matches.empty
+      ? 'No employee login profile matches the existing name. Check userRoles name spelling.'
+      : 'More than one employee login profile has this name. Update cancelled for safety.');
+  }
+  const doc=matches.docs[0];
+  if(doc.data().active!==true) throw new HttpsError('failed-precondition','The employee login is inactive.');
+  await doc.ref.update({name:newName,route,target,updatedAt:admin.firestore.FieldValue.serverTimestamp()});
+  return {updated:true};
+});
