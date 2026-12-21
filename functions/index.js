@@ -46,7 +46,8 @@ exports.syncEmployeeProfile=onCall({cors:true,region:'us-central1',maxInstances:
   if(!oldName||!newName||!Number.isInteger(route)||route<1||route>6||!Number.isFinite(target)||target<0){
     throw new HttpsError('invalid-argument','Employee profile details are invalid.');
   }
-  const matches=await db.collection('userRoles').where('role','==','employee').where('name','==',oldName).get();
+  const namedProfiles=await db.collection('userRoles').where('name','==',oldName).get();
+  const matches={docs:namedProfiles.docs.filter(d=>d.data().role==='employee'),size:namedProfiles.docs.filter(d=>d.data().role==='employee').length,empty:namedProfiles.docs.every(d=>d.data().role!=='employee')};
   if(matches.size!==1){
     throw new HttpsError('failed-precondition',matches.empty
       ? 'No employee login profile matches the existing name. Check userRoles name spelling.'
