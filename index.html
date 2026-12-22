@@ -1,82 +1,447 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b5d">
-<title>Wholesale Business Manager</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>KM</title>
 <style>
-:root{--navy:#123b5d;--blue:#1769aa;--bg:#f3f6fa;--card:#fff;--muted:#667085;--green:#12805c;--red:#c0392b}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:var(--bg);color:#172b3a}
-header{background:var(--navy);color:white;padding:16px 16px 13px;position:sticky;top:0;z-index:5}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:750;font-size:18px}.sub{font-size:12px;opacity:.8;margin-top:3px}
-button,select,input{font:inherit}button{border:0;border-radius:10px;padding:10px 13px;background:var(--blue);color:#fff;font-weight:650;cursor:pointer}
-.lang{background:#ffffff20;border:1px solid #ffffff55;padding:7px 10px}
-nav{display:flex;gap:7px;overflow:auto;padding:10px;background:#fff;position:sticky;top:65px;z-index:4;border-bottom:1px solid #e4eaf0}
-nav button{white-space:nowrap;background:#eaf1f7;color:#21435e;padding:8px 11px;font-size:13px}
-nav button.active{background:var(--navy);color:#fff}
-main{max-width:900px;margin:auto;padding:14px}
-h2{font-size:19px;margin:5px 0 13px}h3{font-size:15px;margin:0 0 10px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{background:var(--card);border:1px solid #e5ebf1;border-radius:14px;padding:14px;box-shadow:0 2px 7px #102a4308}
-.k{font-size:12px;color:var(--muted)}.v{font-size:23px;font-weight:750;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-label{font-size:12px;color:#536575;display:block;margin-bottom:4px}
-input,select{width:100%;border:1px solid #d7e0e8;border-radius:9px;padding:10px;background:#fff;color:#172b3a}
-.full{grid-column:1/-1}.actions{display:flex;gap:8px;margin-top:12px}.secondary{background:#e9eff5;color:#24445f}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #edf0f3}th{color:#607080;font-weight:650}
-.tablewrap{overflow:auto}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
-.note{font-size:12px;color:var(--muted);line-height:1.5}.pill{font-size:11px;border-radius:30px;padding:4px 8px;background:#e8f5ef;color:#14734f}
-.hidden{display:none!important}.section{display:grid;gap:12px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}main{padding:22px}nav{justify-content:center}}
-</style></head>
-<body>
-<header><div class="top"><div><div class="brand">Wholesale Business Manager</div><div class="sub" id="subtitle">পাইকারি ব্যবসার হিসাব ব্যবস্থাপনা</div></div><button class="lang" id="langBtn">বাংলা / EN</button></div></header>
-<nav id="nav"></nav><main id="app"></main>
+:root{--green:#14532d;--green2:#198754;--bg:#eeeeef;--line:#dce5df;--ink:#17231b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:white;padding:18px 16px;position:sticky;top:0;z-index:2}
+h1{font-size:24px;margin:0;font-weight:800;letter-spacing:.4px}header p{margin:4px 0 0;font-size:13px;opacity:.9}
+nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;display:flex;gap:2px;justify-content:space-around;overflow-x:auto;overflow-y:hidden;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -3px 14px #102c1b12;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 38px;min-width:38px;max-width:76px;height:48px;white-space:nowrap;border:0;background:transparent;border-radius:12px;padding:5px 3px;color:#647568;display:flex;align-items:center;justify-content:center;font-weight:650;box-shadow:none;transition:background .15s,color .15s}
+nav button .nav-icon{display:inline-flex;align-items:center;justify-content:center}nav button .nav-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button span:not(.nav-icon){display:none}
+nav button.active{background:#e8f3eb;color:var(--green);box-shadow:inset 0 0 0 1px #cfe2d4}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+main{padding:14px;max-width:850px;margin:auto}.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;box-shadow:0 2px 8px #102c1b0a}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#eef7f0;border-radius:12px;padding:13px}.stat small{display:block;color:#476452}.stat strong{font-size:22px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8cf;border-radius:9px;font:inherit;background:white}
+button.primary{background:var(--green2);color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:700;margin-top:12px}
+button.secondary{background:#edf4ef;color:var(--green);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-weight:650}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.muted{color:#65756a;font-size:12px}.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line)}th{color:#506257}
+.total{font-size:20px;font-weight:800;color:var(--green)}.account-summary{display:grid;grid-template-columns:.82fr 1.18fr;gap:9px;align-items:stretch;margin:12px 0}.account-prev{background:#f0f4f1;border:1px solid var(--line);border-radius:10px;padding:9px}.account-prev small{display:block;color:#65756a;font-size:11px}.account-prev strong{display:block;font-size:13px;margin:3px 0 7px}.account-current{background:#eef7f0;border:1px solid #cfe2d4;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:center}.account-current small{color:#476452;font-size:12px}.account-current strong{font-size:21px;color:var(--green);margin-top:4px}.warning{background:#fff8e6;border:1px solid #f0dfa9;padding:10px;border-radius:10px;font-size:12px;line-height:1.5}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Mobile-first refinements */
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{min-width:320px;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{touch-action:manipulation}
+button{cursor:pointer}
+@media(max-width:520px){
+  header{padding:13px 12px 12px;padding-top:calc(13px + env(safe-area-inset-top))}
+  h1{font-size:22px;line-height:1.2}
+  header p{font-size:12px}
+  nav{gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex:1 0 36px;min-width:36px;height:48px;padding:5px 2px}
+  nav button .nav-icon svg{width:22px;height:22px}
+  main{padding:10px;max-width:100%;}
+  .card{padding:12px;border-radius:12px;margin-bottom:10px}
+  h2{font-size:17px;margin-bottom:10px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{padding:10px;border-radius:10px;min-width:0}
+  .stat strong{font-size:19px;overflow-wrap:anywhere}
+  .row{flex-wrap:wrap;gap:8px}
+  .row>*{flex:1 1 125px;min-width:0}
+  input,select,textarea{font-size:16px;padding:11px 10px;min-height:43px}
+  button.primary,button.secondary{min-height:42px;padding:10px 12px}
+  .account-summary{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:7px;margin:10px 0}
+  .account-prev,.account-current{padding:9px;min-width:0;overflow-wrap:anywhere}
+  .account-prev strong{font-size:12px}
+  .account-current strong{font-size:18px;overflow-wrap:anywhere}
+  table{display:block;width:100%;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;font-size:12px}
+  td,th{padding:8px 6px}
+  .total{font-size:18px}
+}
+@media(max-width:360px){
+  .account-summary{grid-template-columns:1fr 1fr}
+  .account-current strong{font-size:16px}
+  .stat strong{font-size:17px}
+}
+.home-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.shortcut{border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px 4px;text-align:center;color:var(--ink);font-weight:650}.shortcut .ico{display:flex;align-items:center;justify-content:center;margin-bottom:6px}.shortcut .ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.shortcut span:last-child{font-size:12px}.progress-track{height:10px;background:#e8eee9;border-radius:20px;overflow:hidden}.progress-fill{height:100%;background:#198754}@media(max-width:520px){.home-shortcuts{gap:6px}.shortcut{padding:9px 2px}.shortcut .ico svg{width:23px;height:23px}.shortcut span:last-child{font-size:10px}}
+/* App-wide soft light-grey background */
+html,body{background:#eeeeef!important}
+main{background:transparent!important}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+
+<style>
+/* Requested dashboard layout: hide the bottom navigation completely. */
+nav{display:none!important}
+body{padding-bottom:0!important}
+#kmAccountBar{flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px}
+#kmAccountBar[hidden]{display:none!important}
+#kmAccountLabel{flex:1 1 100%;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+#kmSyncStatus{margin:0 auto 0 0;min-width:0}
+#kmAccountBar button{flex:0 0 auto;white-space:nowrap}
+.home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:520px){.home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.shortcut{min-width:0;padding:10px 2px}.shortcut span:last-child{font-size:11px;overflow-wrap:anywhere}}
+</style>
+
+<style>
+/* Item discount inputs: equal sizing and a clean, consistent gold border */
+.item .row{display:flex;align-items:flex-end;gap:10px;flex-wrap:nowrap}
+.item .row>div{flex:1 1 0;min-width:0}
+.item .row>div label{min-height:34px;display:flex;align-items:flex-end;line-height:1.25}
+.item .row input[type="number"]{
+ width:100%;height:46px;min-height:46px;box-sizing:border-box;
+ display:block;margin:0;padding:10px 11px;
+ border:1.5px solid #c49a24;border-radius:9px;
+ outline:none;box-shadow:none;background:#fff;
+}
+.item .row input[type="number"]:focus{
+ border-color:#a97d08;outline:2px solid rgba(196,154,36,.24);
+ outline-offset:0;box-shadow:none;
+}
+@media(max-width:360px){.item .row{gap:7px}.item .row>div label{font-size:12px}}
+
+/* KM soft-lavender featured surface */
+html,body{background:#e6ddf2!important}
+main{background:transparent!important}
+.panel{background:transparent!important}
+.card{background:#e6ddf2!important;border-color:#d1c4e0!important;box-shadow:0 3px 12px #39264b12!important}
+.home-shortcuts .shortcut{background:#f0eaf7!important;border-color:#d1c4e0!important}
+#kmAuthGate{background:#e6ddf2!important;border-color:#d1c4e0!important}
+#kmAccountBar{background:#eee7f5!important}
+</style>
+</head>
+<body class="auth-locked">
+
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="km-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="km-store" viewBox="0 0 24 24"><path d="M3 10h18l-1-6H4zM5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></symbol>
+<symbol id="km-gift" viewBox="0 0 24 24"><path d="M3 9h18v12H3zM2 6h20v3H2zM12 6v15M12 6c-5 0-7-5-3-5 3 0 3 5 3 5Zm0 0c5 0 7-5 3-5-3 0-3 5-3 5Z"/></symbol>
+<symbol id="km-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 8v9l9 5 9-5V8M12 13v9"/></symbol>
+<symbol id="km-cart" viewBox="0 0 24 24"><path d="M3 3h2l2.5 12h11L21 7H6M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></symbol>
+<symbol id="km-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="km-file" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></symbol>
+<symbol id="km-truck" viewBox="0 0 24 24"><path d="M3 6h11v12H3zM14 10h4l3 4v4h-7zM7 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></symbol>
+<symbol id="km-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5 21 12l-2-1.5-.5-2.2-2.4-.4L14.5 6 12 7 9.5 6 7.9 7.9l-2.4.4L5 10.5 3 12l2 1.5.5 2.2 2.4.4L9.5 18l2.5-1 2.5 1 1.6-1.9 2.4-.4z"/></symbol>
+<symbol id="km-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="km-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h4a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3"/></symbol>
+<symbol id="km-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 4 3 5-7"/></symbol>
+</svg>
+
+<style>
+body.auth-locked>header,body.auth-locked>nav,body.auth-locked>main{display:none!important}
+#kmAuthGate{max-width:430px;margin:12vh auto;padding:18px;background:#fff;border:1px solid #dce5df;border-radius:16px;box-shadow:0 8px 28px #102c1b12;font-family:system-ui,Arial,sans-serif}
+#kmAuthGate h2{margin:0 0 8px;color:#14532d}#kmAuthGate label{display:block;margin:12px 0 5px;font-size:13px;font-weight:650}
+#kmAuthGate input{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:9px;font:inherit}
+#kmAuthGate button{width:100%;padding:12px;margin-top:12px;border:0;border-radius:9px;background:#198754;color:white;font-weight:700}
+#kmAuthMessage{font-size:13px;line-height:1.5;margin-top:10px;color:#526257}
+#kmAccountBar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#eaf3ec;font:13px system-ui}#kmSyncStatus{font-size:12px;color:#526257;margin-left:auto;margin-right:8px}
+#kmAccountBar button{border:1px solid #cbd8cf;border-radius:8px;background:white;padding:7px 10px}
+</style>
+<div id="kmAuthGate">
+<h2>KM Login</h2><p>Sign in with your KM account.</p>
+<label>Email</label><input id="kmLoginEmail" type="email" autocomplete="username" placeholder="Email address">
+<label>Password</label><input id="kmLoginPassword" type="password" autocomplete="current-password" placeholder="Password">
+<button id="kmLoginButton" type="button">Sign In</button>
+<div id="kmAuthMessage">Only accounts authorized by KM Admin can access the app.</div>
+</div>
+<div id="kmAccountBar" hidden><span id="kmAccountLabel">Signed in</span><span id="kmSyncStatus" aria-live="polite">Connecting…</span><button id="kmLogoutButton" type="button">Sign Out</button></div>
+
+<header><h1>KM</h1></header>
+<nav aria-label="Main navigation">
+<button class="active" data-tab="home" aria-label="Home" title="Home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-home"></use></svg></span></button><button data-tab="outlets" aria-label="Outlets" title="Outlets"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-store"></use></svg></span></button><button data-tab="slabs" aria-label="Gift Slabs" title="Gift Slabs"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-gift"></use></svg></span></button><button data-tab="products" aria-label="Products" title="Products"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-box"></use></svg></span></button><button data-tab="orders" aria-label="Orders" title="Orders"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-cart"></use></svg></span></button><button data-tab="invoice" aria-label="Billing" title="Billing"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-receipt"></use></svg></span></button><button data-tab="history" aria-label="Invoices" title="Invoices"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-file"></use></svg></span></button><button data-tab="operations" aria-label="Routes and Targets" title="Routes and Targets"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-truck"></use></svg></span></button><button data-tab="settings" aria-label="Settings" title="Settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#km-settings"></use></svg></span></button>
+</nav>
+<main>
+<section id="home" class="panel active">
+<div class="card"><h2>KM Dashboard</h2><div class="home-shortcuts">
+<button class="shortcut" onclick="tab('home')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-home"></use></svg></span><span>Home</span></button>
+<button class="shortcut" onclick="tab('outlets')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-store"></use></svg></span><span>Outlet</span></button>
+<button class="shortcut" onclick="tab('slabs')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-gift"></use></svg></span><span>Gift Slab</span></button>
+<button class="shortcut" onclick="tab('products')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-box"></use></svg></span><span>Products</span></button>
+<button class="shortcut" onclick="tab('orders')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-cart"></use></svg></span><span>Orders</span></button>
+<button class="shortcut" onclick="tab('invoice')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-receipt"></use></svg></span><span>New Bill</span></button>
+<button class="shortcut" onclick="tab('history')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-file"></use></svg></span><span>Bill History</span></button>
+<button class="shortcut" onclick="tab('operations')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-target"></use></svg></span><span>Routes &amp; Targets</span></button>
+<button class="shortcut" onclick="tab('settings')"><span class="ico"><svg viewBox="0 0 24 24"><use href="#km-settings"></use></svg></span><span>Settings</span></button>
+</div></div><div class="grid">
+<div class="stat"><small>Total Products</small><strong id="countProducts">0</strong></div>
+<div class="stat"><small>Total Invoices</small><strong id="countBills">0</strong></div>
+<div class="stat"><small>Today's Sales</small><strong id="todaySales">৳0</strong></div>
+<div class="stat"><small>Data Sync</small><strong>Cloud Connected</strong></div>
+</div>
+<div class="card"><h2>Welcome to KM</h2><p>KM wholesale management dashboard.</p><div class="warning">Keep your KM login private. Only Admin can create invoices and change financial records.</div></div>
+</section>
+<section id="outlets" class="panel"><div class="card"><h2>Add New Outlet</h2>
+<label>Store Name *</label><input id="outName" placeholder="Store Name"><label>Proprietor Name *</label><input id="outOwner" placeholder="Proprietor Name">
+<label>Phone Number</label><input id="outPhone"><label>Address</label><input id="outAddress"><label>Route (Optional)</label><select id="outRoute" onchange="toggleOtherRoute()"><option value="">None / No Route</option><option value="1">Route 1</option><option value="2">Route 2</option><option value="3">Route 3</option><option value="4">Route 4</option><option value="5">Route 5</option><option value="6">Route 6</option><option value="other">Other (Optional)</option></select><div id="otherRouteWrap" style="display:none"><label>Other Route Name</label><input id="otherRouteName" placeholder="Enter route name (optional)"></div><label>Entered By (Optional)</label><select id="outEnteredBy"><option value="">Select Employee / Admin</option><option value="Admin">Admin</option></select>
+<button class="primary" onclick="addOutlet()">Save Outlet</button></div><div class="card"><h2>Outlet List</h2><div id="outletList"></div></div></section>
+<section id="slabs" class="panel"><div class="card"><h2>Set Gift Slab</h2>
+<label>Outlet</label><select id="slabOutlet"></select><label>Slab Start Date</label><input id="slabStartDate" type="date"><label>Slab End Date</label><input id="slabEndDate" type="date"><label>Slab Target Amount (BDT)</label><input id="slabTarget" type="number" min="1">
+<label>Gift Name</label><input id="slabGiftName" placeholder="e.g. Rice Cooker"><label>Gift Value (BDT)</label><input id="slabGift" type="number" min="0"><button class="primary" onclick="saveSlab()">Create New Slab</button></div>
+<div class="card"><h2>Slab Progress</h2><div id="slabList"></div></div></section>
+<section id="products" class="panel">
+<div class="card" id="productAdminForm"><h2>Add New Product</h2>
+<label>Product Series</label><select id="pseries"><option value="">General Product</option><option>Innova</option><option>Delight</option><option>Orbit Black</option><option>Devine Grey</option></select>
+<label>Product Name</label><input id="pname" placeholder="Product / Model Name">
+<label>Selling Price (BDT)</label><input id="psell" type="number" min="0" placeholder="0">
+<label>Unit (Optional)</label><input id="punit" placeholder="piece/set">
+<label><input id="pHasMrp" type="checkbox" checked> Enable MRP for this product</label>
+<label>MRP (BDT)</label><input id="pMrp" type="number" min="0" placeholder="0">
+<button class="primary" onclick="addProduct()">Save Product</button>
+</div><div class="card"><h2>Product List & MRP</h2><div id="productList" class="muted">No products added yet.</div></div>
+</section>
+<section id="orders" class="panel">
+<div class="card"><h2>Outlet Order Entry</h2>
+<label>Outlet *</label><select id="orderOutlet"></select>
+<label>Employee *</label><select id="orderEmployee"><option value="">Select Employee</option></select>
+<div class="row"><div><label>Product</label><select id="orderProduct"></select></div><div><label>Quantity</label><input id="orderQty" type="number" min="0.01" step="0.01" value="1"></div></div>
+<button class="secondary" onclick="addOrderItem()">Add Product</button>
+<div id="orderCart" class="item muted">No products added.</div>
+<button class="primary" onclick="submitOrder()">Submit Outlet Order</button>
+<p class="muted">Orders are submitted for Admin review. Employees do not create invoices.</p>
+</div>
+<div class="card"><h2>Order Register / Admin Review</h2><div id="orderList"></div></div><div class="card"><h2>My Delivery Tasks</h2><div id="employeeDeliveryTasks"></div><p class="muted">After the outlet receives the goods, the responsible employee can confirm delivery here.</p></div>
+</section>
+<section id="invoice" class="panel">
+<div class="card"><h2>New Invoice</h2>
+<label>Select Outlet *</label><select id="billOutlet"></select><label>Proprietor Name *</label><div id="billOwner" class="item muted">Proprietor name appears after selecting an outlet</div>
+<label>Prepared By</label><select id="employee"><option>Admin</option></select>
+<div class="row"><div><label>Product</label><select id="billProduct"></select></div><div><label>Quantity</label><input id="billQty" type="number" min="0.01" step="0.01" value="1"></div></div>
+<button class="secondary" onclick="addLine()">Add to Invoice</button>
+<div id="billLines" class="item muted">No products added to invoice.</div>
+<label>Additional Charge (BDT)</label><input id="extra" type="number" min="0" value="0">
+<div class="card" style="padding:10px;margin-top:10px"><h3>Invoice Discount</h3><div class="row"><div><label>Discount (%)</label><input id="billDiscountPct" type="number" min="0" max="100" step="0.01" value="0"></div><div><label>Or Discount (BDT)</label><input id="billDiscountAmt" type="number" min="0" step="0.01" value="0"></div></div><small class="muted">Percentage and fixed discounts are both applied if entered.</small></div>
+<label>Note (Optional)</label><input id="billNote" placeholder="Invoice note">
+<p>Subtotal: <b id="grossSubtotal">৳0</b></p><p>Item Discount: <b id="lineDiscountTotal">৳0</b></p><p>Invoice Discount: <b id="billDiscountTotal">৳0</b></p><div class="account-summary"><div class="account-prev"><small>Previous Due</small><strong id="previousDue">৳0</strong><small>Total Outstanding</small><strong id="totalOutstanding">৳0</strong></div><div class="account-current"><small>New Invoice Amount</small><strong id="grandTotal">৳0</strong></div></div>
+<button class="primary" onclick="saveBill()">Save Invoice</button>
+</div>
+</section>
+<section id="history" class="panel"><div class="card"><h2>Invoice History</h2><div id="billList" class="muted">No invoices yet.</div></div></section>
+<section id="operations" class="panel">
+<div class="card"><h2>Admin • Employee & Route Setup</h2>
+<label>Employee Name</label><input id="empName" placeholder="Employee name">
+<label>Route</label><select id="empRoute"><option value="1">Route 1</option><option value="2">Route 2</option><option value="3">Route 3</option><option value="4">Route 4</option><option value="5">Route 5</option><option value="6">Route 6</option></select>
+<label>Monthly Sales Target (BDT)</label><input id="empTarget" type="number" min="1">
+<button class="primary" onclick="saveEmployee()">Save Employee</button></div>
+<div class="card"><h2>Employee Achievement</h2><div id="employeeStats"></div></div>
+<div class="card"><h2>Route Overview</h2><div id="routeStats"></div></div>
+<div class="card"><h2>Delivery Management</h2><div id="deliveryList"></div></div></section>
+<section id="settings" class="panel">
+<div class="card"><h2>Settings</h2><p>App name: <b>KM</b></p><label>Language / ভাষা</label><select id="languageSelect" onchange="setLanguage(this.value)"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
+<div class="card"><h3>Data Backup</h3><p class="muted">Download this device's data as a JSON file. It will not sync automatically to other devices.</p><button class="secondary" onclick="backup()">Download Backup</button><label>Restore from Backup File</label><input type="file" id="restoreFile" accept=".json,application/json"><button class="secondary" onclick="restore()">Restore Backup</button></div>
+<div class="card"><button class="secondary" onclick="clearData()">Delete All Data</button><p class="muted">This will delete products and invoices from this browser.</p></div>
+</section>
+</main>
 <script>
-const state={lang:'bn',tab:'dashboard',products:[],customers:[],sales:[],purchases:[],deposits:[],expenses:[],slabs:[],staff:[]};
-const labels={
-bn:{dashboard:'ড্যাশবোর্ড',products:'পণ্য',customers:'দোকানদার',slabs:'পাইকারি স্ল্যাব',purchase:'পণ্য ক্রয়',sales:'বিক্রি / বিল',deposit:'জমা টাকা',expenses:'খরচ',reports:'রিপোর্ট',settings:'সেটিংস',stock:'বর্তমান স্টক',todaySales:'মোট বিক্রি',receivable:'দোকানদারের পাওনা',profit:'আনুমানিক মোট লাভ',addProduct:'নতুন পণ্য',name:'পণ্যের নাম',code:'পণ্য কোড',buy:'ক্রয়মূল্য',sell:'সাধারণ পাইকারি দাম',qty:'পরিমাণ',save:'সংরক্ষণ',customer:'দোকানদার',phone:'মোবাইল',amount:'টাকার পরিমাণ',date:'তারিখ',discount:'ডিসকাউন্ট %',bill:'বিল তৈরি করুন',total:'মোট',net:'সর্বমোট',paid:'জমা দিয়েছেন',due:'বাকি',add:'যোগ করুন',item:'পণ্য',price:'দর',actions:'কাজ',noData:'এখনো কোনো তথ্য যোগ করা হয়নি।',slabName:'স্ল্যাবের নাম',minQty:'সর্বনিম্ন পরিমাণ',maxQty:'সর্বোচ্চ পরিমাণ',slabPrice:'প্রতি পিস দাম',expenseType:'খরচের ধরন',memo:'বিবরণ',staff:'কর্মচারী অ্যাকাউন্ট',role:'ভূমিকা',admin:'মালিক / Admin',manager:'ম্যানেজার',worker:'কর্মচারী',offline:'অফলাইন ডেটা এই ডিভাইসে সংরক্ষিত',sync:'অনলাইন সিঙ্ক: সার্ভার সংযোগ প্রয়োজন',language:'ভাষা',export:'ডেটা ব্যাকআপ ডাউনলোড',import:'ব্যাকআপ ফিরিয়ে আনুন',choose:'নির্বাচন করুন',addCustomer:'নতুন দোকানদার',purchase:'পণ্য ক্রয়',purchaseSave:'ক্রয় সংরক্ষণ',saleSave:'বিক্রি সংরক্ষণ',cash:'নগদ / ব্যাংক',history:'লেনদেনের ইতিহাস',warning:'নোট: এটি প্রাথমিক অফলাইন প্রোটোটাইপ। একাধিক মোবাইলে লাইভ সিঙ্ক ও নিরাপদ কর্মচারী লগইনের জন্য ক্লাউড সার্ভার সংযোগ পরের ধাপে যুক্ত করতে হবে।'},
-en:{dashboard:'Dashboard',products:'Products',customers:'Shops',slabs:'Wholesale Slabs',purchase:'Purchase',sales:'Sales / Invoice',deposit:'Deposits',expenses:'Expenses',reports:'Reports',settings:'Settings',stock:'Current stock value',todaySales:'Total sales',receivable:'Customer receivables',profit:'Estimated gross profit',addProduct:'Add product',name:'Product name',code:'Product code',buy:'Purchase cost',sell:'Wholesale base price',qty:'Quantity',save:'Save',customer:'Shop / Customer',phone:'Phone',amount:'Amount',date:'Date',discount:'Discount %',bill:'Create invoice',total:'Subtotal',net:'Grand total',paid:'Paid',due:'Due',add:'Add',item:'Product',price:'Price',actions:'Actions',noData:'No records yet.',slabName:'Slab name',minQty:'Minimum quantity',maxQty:'Maximum quantity',slabPrice:'Price per unit',expenseType:'Expense type',memo:'Description',staff:'Staff accounts',role:'Role',admin:'Owner / Admin',manager:'Manager',worker:'Staff',offline:'Offline data is stored on this device',sync:'Online sync: server connection required',language:'Language',export:'Download data backup',import:'Restore backup',choose:'Select',addCustomer:'Add shop',purchaseSave:'Save purchase',saleSave:'Save sale',cash:'Cash / Bank',history:'Transaction history',warning:'Note: This is an initial offline prototype. Live multi-device sync and secure staff login require a cloud server connection in the next stage.'}
-};
-const L=k=>labels[state.lang][k]||k, money=n=>'৳'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
-function load(){try{const d=JSON.parse(localStorage.getItem('wbm-data')||'{}');Object.assign(state,d)}catch(e){}}
-function persist(){localStorage.setItem('wbm-data',JSON.stringify(state))}
-const tabs=['dashboard','products','customers','slabs','purchase','sales','deposit','expenses','reports','settings'];
-function nav(){document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="${state.tab===t?'active':''}" onclick="go('${t}')">${L(t)}</button>`).join('')}
-function go(t){state.tab=t;render()}
-function card(k,v,cls=''){return `<div class="card"><div class="k">${L(k)}</div><div class="v ${cls}">${v}</div></div>`}
-function table(headers,rows){return `<div class="tablewrap"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||''}</tbody></table></div>`}
-function options(arr,placeholder){return `<option value="">${placeholder||L('choose')}</option>`+arr.map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}
-function pageDashboard(){
- const stock=state.products.reduce((s,p)=>s+p.qty*p.buy,0),sales=state.sales.reduce((s,x)=>s+x.net,0),due=state.sales.reduce((s,x)=>s+x.net-x.paid,0),cost=state.sales.reduce((s,x)=>s+x.cost,0),profit=state.sales.reduce((s,x)=>s+x.net-x.cost,0);
- return `<h2>${L('dashboard')}</h2><div class="grid">${card('stock',money(stock))}${card('todaySales',money(sales),'green')}${card('receivable',money(due),'red')}${card('profit',money(profit),profit>=0?'green':'red')}</div><div class="card" style="margin-top:12px"><h3>${L('history')}</h3>${table([L('date'),L('customer'),L('net'),L('paid'),L('due')],state.sales.slice(-8).reverse().map(s=>`<tr><td>${s.date}</td><td>${customerName(s.customer)}</td><td>${money(s.net)}</td><td>${money(s.paid)}</td><td>${money(s.net-s.paid)}</td></tr>`).join('')||'')}</div>`;
+const KEY='km_wholesale_starter_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"bills":[],"shop":"KM"}');
+db.outlets=Array.isArray(db.outlets)?db.outlets:[];
+db.slabs=Array.isArray(db.slabs)?db.slabs:[];
+db.ledger=Array.isArray(db.ledger)?db.ledger:[];db.employees=Array.isArray(db.employees)?db.employees:[];db.orders=Array.isArray(db.orders)?db.orders:[];db.language=db.language||'en';db.bills.forEach(b=>{if(!b.deliveryStatus)b.deliveryStatus='Pending'});
+let cart=[];let orderCart=[];let activeOrderId=null;
+const num=v=>{const n=Number.parseFloat(String(v??'').replace(/,/g,''));return Number.isFinite(n)?n:0};
+const money=n=>'৳'+num(n).toLocaleString('en-BD',{minimumFractionDigits:0,maximumFractionDigits:2});
+function kmSetSyncStatus(message,isError=false){const el=document.getElementById('kmSyncStatus');if(el){el.textContent=message;el.style.color=isError?'#b42318':'#526257';}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render();renderOperations();applyLanguage();if(kmCurrentRole==='admin'&&!kmApplyingRemote){kmSetSyncStatus('Saving…');kmSaveSharedData().then(()=>kmSetSyncStatus('Cloud synced')).catch(e=>{kmSetSyncStatus('Sync failed',true);console.error('KM cloud save failed',e);});}}
+let kmCurrentTab='home';
+function tab(id,fromHistory=false){if(kmCurrentRole==='employee'&&!['home','outlets','orders','operations'].includes(id)){alert('Admin access required.');return;}if(!fromHistory&&id!==kmCurrentTab){try{history.pushState({kmTab:id},'', '#'+id);}catch(e){}}kmCurrentTab=id;document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+try{history.replaceState({kmTab:'home'},'','#home');}catch(e){}
+window.addEventListener('popstate',function(event){const id=event.state&&event.state.kmTab;if(id&&document.getElementById(id)&&document.getElementById(id).classList.contains('panel')){tab(id,true);}else if(document.getElementById('home')){tab('home',true);}});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function toggleOtherRoute(){const v=document.getElementById('outRoute').value;document.getElementById('otherRouteWrap').style.display=v==='other'?'block':'none'}
+function routeLabel(v){if(v===undefined||v===null||v===''||v==='None')return 'None';if(String(v).startsWith('Other:'))return String(v).slice(6).trim()||'Other';return String(v).trim()!==''&&!Number.isNaN(Number(v))?'Route '+v:String(v)}
+function addOutlet(){if(!kmRequireRole('admin'))return;let name=outName.value.trim(),owner=outOwner.value.trim(),rv=document.getElementById('outRoute').value,route=rv==='other'?('Other: '+document.getElementById('otherRouteName').value.trim()):(rv||'None'),enteredBy=document.getElementById('outEnteredBy').value;if(!name||!owner){alert('Store name and proprietor name are required');return}if(rv==='other'&&!document.getElementById('otherRouteName').value.trim())route='Other';db.outlets.push({id:Date.now(),name,owner,phone:outPhone.value,address:outAddress.value,route,enteredBy});outName.value=outOwner.value=outPhone.value=outAddress.value='';document.getElementById('outRoute').value='';document.getElementById('otherRouteName').value='';document.getElementById('outEnteredBy').value='';toggleOtherRoute();persist();alert('Outlet saved')}
+function slabSalesProgress(slab){if(!slab.startDate||!slab.endDate)return num(slab.progress);const inPeriod=d=>{if(!d)return false;const dt=new Date(d);if(Number.isNaN(dt.getTime()))return false;const day=[dt.getFullYear(),String(dt.getMonth()+1).padStart(2,'0'),String(dt.getDate()).padStart(2,'0')].join('-');return day>=slab.startDate&&day<=slab.endDate};const invoiceSales=db.bills.filter(b=>Number(b.outletId)===Number(slab.outletId)&&inPeriod(b.date)).reduce((sum,b)=>sum+Math.max(0,num(b.total)-num(b.extra)),0);const dueSales=db.ledger.filter(x=>Number(x.outletId)===Number(slab.outletId)&&x.type==='Due Added'&&num(x.amount)>0&&inPeriod(x.date)).reduce((sum,x)=>sum+num(x.amount),0);return invoiceSales+dueSales}
+function saveSlab(){if(!kmRequireRole('admin'))return;let outletId=+slabOutlet.value,target=+slabTarget.value,gift=+slabGift.value,giftName=slabGiftName.value.trim(),startDate=slabStartDate.value,endDate=slabEndDate.value;if(!outletId||target<=0||slabGift.value===''||!giftName||!startDate||!endDate){alert('Enter outlet, start date, end date, target, gift name and gift value');return}if(endDate<startDate){alert('Slab end date cannot be before start date.');return}const overlap=db.slabs.some(a=>Number(a.outletId)===outletId&&a.startDate&&a.endDate&&startDate<=a.endDate&&endDate>=a.startDate);if(overlap){alert('This date range overlaps another slab for this outlet. Choose a different period.');return}db.slabs.push({id:Date.now(),outletId,target,gift,giftName,startDate,endDate,progress:0,createdAt:new Date().toISOString()});slabStartDate.value=slabEndDate.value=slabGiftName.value=slabTarget.value=slabGift.value='';persist();alert('New gift slab created. Previous slabs are preserved.')}
+
+function deleteSlab(id){if(!kmRequireRole('admin'))return;const slab=db.slabs.find(x=>Number(x.id)===Number(id));if(!slab)return;if(!confirm('Delete this gift slab for '+(db.outlets.find(o=>Number(o.id)===Number(slab.outletId))?.name||'this outlet')+'? The outlet, invoices and ledger records will remain unchanged.'))return;db.slabs=db.slabs.filter(x=>Number(x.id)!==Number(id));persist();alert('Gift slab deleted. Outlet and other records are unchanged.');}
+let editingProductId=null;function addProduct(){if(!kmRequireRole('admin'))return;let name=pname.value.trim(),sell=Number(psell.value),unit=punit.value.trim(),series=document.getElementById('pseries').value,hasMrp=document.getElementById('pHasMrp').checked,mrp=Number(document.getElementById('pMrp').value);if(!name||psell.value===''||!Number.isFinite(sell)||sell<0){alert('Enter product name and a valid selling price.');return}if(hasMrp&&(document.getElementById('pMrp').value===''||!Number.isFinite(mrp)||mrp<0)){alert('Enter a valid MRP or turn off MRP for this product.');return}const data={name,sell,unit,series,hasMrp,mrp:hasMrp?mrp:null};if(editingProductId){const p=db.products.find(x=>Number(x.id)===Number(editingProductId));if(p)Object.assign(p,data);editingProductId=null;document.querySelector('#productAdminForm .primary').textContent='Save Product';}else db.products.push({id:Date.now(),...data});pname.value=psell.value=punit.value=document.getElementById('pMrp').value='';document.getElementById('pseries').value='';document.getElementById('pHasMrp').checked=true;persist()}function editProduct(id){if(!kmRequireRole('admin'))return;const p=db.products.find(x=>Number(x.id)===Number(id));if(!p)return;editingProductId=p.id;pname.value=p.name||'';psell.value=p.sell??'';punit.value=p.unit||'';document.getElementById('pseries').value=p.series||'';document.getElementById('pHasMrp').checked=!!p.hasMrp;document.getElementById('pMrp').value=p.hasMrp?(p.mrp??''):'';document.querySelector('#productAdminForm .primary').textContent='Update Product';document.getElementById('productAdminForm').scrollIntoView({behavior:'smooth',block:'center'});}
+function addLine(){if(!kmRequireRole('admin'))return;
+ const productSelect=document.getElementById('billProduct');
+ const qtyInput=document.getElementById('billQty');
+ const productId=Number(productSelect.value);
+ const p=db.products.find(x=>Number(x.id)===productId);
+ const q=qtyInput.valueAsNumber;
+ const price=Number(p?.sell);
+ if(!p || !Number.isFinite(q) || q<=0 || !Number.isFinite(price) || price<0){
+  alert('Select a product and enter a valid quantity.'); return;
+ }
+ // Quantity field represents the final quantity for this product, not an extra amount.
+ const old=cart.find(x=>Number(x.id)===productId);
+ if(old){ old.qty=q; old.price=price; old.name=p.name; old.unit=p.unit||''; }
+ else { cart.push({id:productId,name:p.name,price,qty:q,unit:p.unit||'',discountPct:0,discountFixed:0,fixedPrice:false}); }
+ qtyInput.value='1';
+ renderCart();
 }
-function pageProducts(){return `<h2>${L('products')}</h2><div class="card"><h3>${L('addProduct')}</h3><form id="productForm"><div><label>${L('name')}</label><input name="name" required></div><div><label>${L('code')}</label><input name="code"></div><div><label>${L('buy')}</label><input name="buy" type="number" min="0" step=".01" required></div><div><label>${L('sell')}</label><input name="sell" type="number" min="0" step=".01" required></div><div><label>${L('qty')}</label><input name="qty" type="number" min="0" required></div><div class="full"><button>${L('save')}</button></div></form></div><div class="card"><h3>${L('products')} (${state.products.length})</h3>${table([L('name'),L('code'),L('buy'),L('sell'),L('qty')],state.products.map(p=>`<tr><td>${p.name}</td><td>${p.code||'-'}</td><td>${money(p.buy)}</td><td>${money(p.sell)}</td><td>${p.qty}</td></tr>`).join(''))}</div>`}
-function pageCustomers(){return `<h2>${L('customers')}</h2><div class="card"><h3>${L('addCustomer')}</h3><form id="customerForm"><div><label>${L('name')}</label><input name="name" required></div><div><label>${L('phone')}</label><input name="phone"></div><div class="full"><button>${L('save')}</button></div></form></div><div class="card">${table([L('customer'),L('phone'),L('due')],state.customers.map(c=>{let d=state.sales.filter(s=>s.customer==c.id).reduce((a,s)=>a+s.net-s.paid,0);return `<tr><td>${c.name}</td><td>${c.phone||'-'}</td><td>${money(d)}</td></tr>`}).join(''))}</div>`}
-function pageSlabs(){return `<h2>${L('slabs')}</h2><div class="card"><h3>${L('slabs')}</h3><form id="slabForm"><div><label>${L('slabName')}</label><input name="name" required></div><div><label>${L('item')}</label><select name="product" required>${options(state.products)}</select></div><div><label>${L('minQty')}</label><input name="min" type="number" min="1" required></div><div><label>${L('maxQty')}</label><input name="max" type="number" min="1" placeholder="Unlimited"></div><div><label>${L('slabPrice')}</label><input name="price" type="number" min="0" step=".01" required></div><div class="full"><button>${L('save')}</button></div></form></div><div class="card">${table([L('slabName'),L('item'),L('minQty'),L('maxQty'),L('price')],state.slabs.map(s=>`<tr><td>${s.name}</td><td>${productName(s.product)}</td><td>${s.min}</td><td>${s.max||'∞'}</td><td>${money(s.price)}</td></tr>`).join(''))}</div>`}
-function pagePurchase(){return `<h2>${L('purchase')}</h2><div class="card"><form id="purchaseForm"><div><label>${L('item')}</label><select name="product" required>${options(state.products)}</select></div><div><label>${L('qty')}</label><input name="qty" type="number" min="1" required></div><div><label>${L('buy')}</label><input name="price" type="number" min="0" step=".01" required></div><div><label>${L('date')}</label><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div class="full"><button>${L('purchaseSave')}</button></div></form></div><div class="card">${table([L('date'),L('item'),L('qty'),L('price')],state.purchases.map(x=>`<tr><td>${x.date}</td><td>${productName(x.product)}</td><td>${x.qty}</td><td>${money(x.price)}</td></tr>`).join(''))}</div>`}
-function pageSales(){return `<h2>${L('sales')}</h2><div class="card"><form id="saleForm"><div><label>${L('customer')}</label><select name="customer" required>${options(state.customers)}</select></div><div><label>${L('date')}</label><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div class="full"><label>${L('item')}</label><select name="product" required>${options(state.products)}</select></div><div><label>${L('qty')}</label><input name="qty" id="saleQty" type="number" min="1" required></div><div><label>${L('price')}</label><input name="price" id="salePrice" type="number" min="0" step=".01" required></div><div><label>${L('discount')}</label><input name="discount" type="number" min="0" max="100" step=".01" value="0"></div><div><label>${L('paid')}</label><input name="paid" type="number" min="0" step=".01" value="0"></div><div class="full"><button>${L('saleSave')}</button></div></form><p class="note">স্ল্যাবের দাম স্বয়ংক্রিয়ভাবে প্রস্তাব করা হবে; বিল সংরক্ষণের আগে দাম যাচাই করুন।</p></div><div class="card">${table([L('date'),L('customer'),L('qty'),L('net'),L('paid'),L('due')],state.sales.map(s=>`<tr><td>${s.date}</td><td>${customerName(s.customer)}</td><td>${s.qty}</td><td>${money(s.net)}</td><td>${money(s.paid)}</td><td>${money(s.net-s.paid)}</td></tr>`).join(''))}</div>`}
-function pageDeposit(){return `<h2>${L('deposit')}</h2><div class="card"><form id="depositForm"><div><label>${L('customer')}</label><select name="customer" required>${options(state.customers)}</select></div><div><label>${L('amount')}</label><input name="amount" type="number" min=".01" step=".01" required></div><div><label>${L('date')}</label><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div><label>${L('cash')}</label><select name="method"><option>Cash</option><option>Bank</option><option>bKash</option><option>Nagad</option></select></div><div class="full"><button>${L('save')}</button></div></form></div><div class="card">${table([L('date'),L('customer'),L('amount'),L('cash')],state.deposits.map(d=>`<tr><td>${d.date}</td><td>${customerName(d.customer)}</td><td>${money(d.amount)}</td><td>${d.method}</td></tr>`).join(''))}</div>`}
-function pageExpenses(){return `<h2>${L('expenses')}</h2><div class="card"><form id="expenseForm"><div><label>${L('expenseType')}</label><input name="type" required></div><div><label>${L('amount')}</label><input name="amount" type="number" min=".01" step=".01" required></div><div class="full"><label>${L('memo')}</label><input name="memo"></div><div class="full"><button>${L('save')}</button></div></form></div><div class="card">${table([L('expenseType'),L('memo'),L('amount')],state.expenses.map(e=>`<tr><td>${e.type}</td><td>${e.memo||'-'}</td><td>${money(e.amount)}</td></tr>`).join(''))}</div>`}
-function pageReports(){let sales=state.sales.reduce((a,s)=>a+s.net,0),cost=state.sales.reduce((a,s)=>a+s.cost,0),exp=state.expenses.reduce((a,e)=>a+e.amount,0);return `<h2>${L('reports')}</h2><div class="grid">${card('total',money(sales))}${card('buy',money(cost))}${card('expenses',money(exp))}${card('profit',money(sales-cost-exp),(sales-cost-exp)>=0?'green':'red')}</div><p class="note">লাভের হিসাব বিক্রিত পণ্যের সংরক্ষিত ক্রয়মূল্য থেকে করা হয়েছে; অন্যান্য কর/পরিবহন/কমিশন যুক্ত করতে হলে খরচে এন্ট্রি দিন।</p>`}
-function pageSettings(){return `<h2>${L('settings')}</h2><div class="card"><h3>${L('staff')}</h3><form id="staffForm"><div><label>${L('name')}</label><input name="name" required></div><div><label>${L('role')}</label><select name="role"><option>${L('manager')}</option><option>${L('worker')}</option></select></div><div class="full"><button>${L('add')}</button></div></form><div style="margin-top:12px">${state.staff.map(s=>`<p>${s.name} — ${s.role}</p>`).join('')}</div><p class="note">এখানে কর্মচারীর তালিকা রাখা যায়; পাসওয়ার্ডসহ নিরাপদ লগইন এখনো সার্ভার-সংযোগের অপেক্ষায়।</p></div><div class="card"><h3>${L('language')}</h3><button onclick="toggleLang()">${state.lang==='bn'?'Switch to English':'বাংলায় পরিবর্তন'}</button><hr><button class="secondary" onclick="backup()">${L('export')}</button> <label style="margin-top:12px">${L('import')}<input type="file" accept="application/json" onchange="restore(event)"></label></div><p class="note">${L('offline')}<br>${L('sync')}<br>${L('warning')}</p>`}
-function productName(id){return state.products.find(x=>x.id==id)?.name||'-'}function customerName(id){return state.customers.find(x=>x.id==id)?.name||'-'}
-function render(){nav();let pages={dashboard:pageDashboard,products:pageProducts,customers:pageCustomers,slabs:pageSlabs,purchase:pagePurchase,sales:pageSales,deposit:pageDeposit,expenses:pageExpenses,reports:pageReports,settings:pageSettings};document.getElementById('app').innerHTML=pages[state.tab]();bindForms()}
-function id(){return Date.now()+Math.random()}
-function bindForms(){
- const bind=(form,fn)=>{let el=document.getElementById(form);if(el)el.onsubmit=e=>{e.preventDefault();fn(Object.fromEntries(new FormData(el)));persist();render()}};
- bind('productForm',d=>state.products.push({id:id(),name:d.name,code:d.code,buy:+d.buy,sell:+d.sell,qty:+d.qty}));
- bind('customerForm',d=>state.customers.push({id:id(),name:d.name,phone:d.phone}));
- bind('slabForm',d=>state.slabs.push({id:id(),name:d.name,product:+d.product,min:+d.min,max:+d.max,price:+d.price}));
- bind('purchaseForm',d=>{let p=state.products.find(x=>x.id==d.product);if(!p)return;p.qty+=+d.qty;p.buy=+d.price;state.purchases.push({...d,qty:+d.qty,price:+d.price})});
- bind('saleForm',d=>{let p=state.products.find(x=>x.id==d.product);if(!p||p.qty<+d.qty){alert('স্টকে পর্যাপ্ত পণ্য নেই');return}let q=+d.qty,slab=state.slabs.filter(s=>s.product==p.id&&q>=s.min&&(!s.max||q<=s.max)).sort((a,b)=>b.min-a.min)[0],price=+d.price|| (slab?slab.price:p.sell),subtotal=q*price,net=subtotal*(1-(+d.discount||0)/100);p.qty-=q;state.sales.push({id:id(),customer:+d.customer,product:+d.product,qty:q,price,discount:+d.discount||0,net,paid:+d.paid||0,cost:q*p.buy,date:d.date})});
- bind('depositForm',d=>state.deposits.push({...d,customer:+d.customer,amount:+d.amount}));
- bind('expenseForm',d=>state.expenses.push({...d,amount:+d.amount}));
- bind('staffForm',d=>state.staff.push(d));
+function updateLineDiscount(id,field,value){
+ const x=cart.find(a=>Number(a.id)===Number(id));
+ if(!x)return;
+ if(field==='pct')x.discountPct=Math.max(0,Math.min(100,num(value)));
+ if(field==='fixed')x.discountFixed=Math.max(0,num(value));
+ renderCart();
 }
-function toggleLang(){state.lang=state.lang==='bn'?'en':'bn';persist();render()}
-function backup(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wholesale-business-backup.json';a.click();URL.revokeObjectURL(a.href)}
-function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);Object.assign(state,d);persist();render()}catch(e){alert('Invalid backup file')}};r.readAsText(f)}
-document.getElementById('langBtn').onclick=toggleLang;load();render();
-</script></body></html>
+function lineDiscountAmount(item){
+ const gross=Math.max(0,num(item.qty)*num(item.price));
+ if(item.fixedPrice)return 0;
+ const pct=Math.max(0,Math.min(100,num(item.discountPct)));
+ const fixed=Math.max(0,num(item.discountFixed));
+ return Math.min(gross,gross*pct/100+fixed*Math.max(0,num(item.qty)));
+}
+// Keep an already-added product line synchronized when the user edits its quantity.
+function syncSelectedQuantity(){
+ const productId=Number(document.getElementById('billProduct').value);
+ const qtyInput=document.getElementById('billQty');
+ const q=qtyInput.valueAsNumber;
+ const line=cart.find(x=>Number(x.id)===productId);
+ if(line && Number.isFinite(q) && q>0){line.qty=q;renderCart();}
+}
+document.getElementById('billQty').addEventListener('input',syncSelectedQuantity);
+document.getElementById('billProduct').addEventListener('change',()=>{
+ const productId=Number(document.getElementById('billProduct').value);
+ const line=cart.find(x=>Number(x.id)===productId);
+ if(line)document.getElementById('billQty').value=String(line.qty);
+});
+function billTotals(){
+ const gross=cart.reduce((sum,item)=>sum+num(item.qty)*num(item.price),0);
+ const lineDiscount=cart.reduce((sum,item)=>sum+lineDiscountAmount(item),0);
+ // Invoice-level discount is calculated only on non-fixed-price items,
+ // after their individual item discounts. Fixed-price items are excluded.
+ const invoiceDiscountBase=cart.reduce((sum,item)=>{
+  if(item.fixedPrice)return sum;
+  const itemGross=Math.max(0,num(item.qty)*num(item.price));
+  return sum+Math.max(0,itemGross-lineDiscountAmount(item));
+ },0);
+ const extraAmount=Math.max(0,num(document.getElementById('extra').value));
+ const pct=Math.max(0,Math.min(100,num(document.getElementById('billDiscountPct').value)));
+ const pctDiscount=invoiceDiscountBase*pct/100;
+ const fixed=Math.max(0,num(document.getElementById('billDiscountAmt').value));
+ const billDiscount=Math.min(invoiceDiscountBase,pctDiscount+fixed);
+ const final=Math.max(0,gross-lineDiscount+extraAmount-billDiscount);
+ return {gross,lineDiscount,invoiceDiscountBase,afterLines:gross-lineDiscount+extraAmount,pctDiscount,fixed,billDiscount,final};
+}
+function renderCart(){
+ const lines=document.getElementById('billLines');
+ lines.innerHTML=cart.length?cart.map(x=>{
+  const qty=num(x.qty),price=num(x.price),discount=Math.max(0,Math.min(100,num(x.discountPct))),fixed=Math.max(0,num(x.discountFixed));
+  const lineGross=qty*price,lineDiscount=lineDiscountAmount(x),lineTotal=Math.max(0,lineGross-lineDiscount);
+  const fixedPrice=!!x.fixedPrice;
+  return `<div class="item"><b>${esc(x.name)}</b><div>Quantity: ${qty} × Unit Price: ${money(price)}</div><div>Line Total: <b>${money(lineGross)}</b></div><label><input type="checkbox" ${fixedPrice?'checked':''} onchange="setFixedPrice(${x.id},this.checked)"> Fixed Price (No Discount)</label>${fixedPrice?'<div><b>Fixed price:</b> Invoice discount will not apply to this product.</div>':`<div class="row"><div><label>Item Discount (%)</label><input type="number" min="0" max="100" step="0.01" value="${discount}" onchange="updateLineDiscount(${x.id},'pct',this.value)"></div><div><label>Fixed Discount (BDT per piece)</label><input type="number" min="0" step="0.01" value="${fixed}" onchange="updateLineDiscount(${x.id},'fixed',this.value)"></div></div><div><label>After Item Discount</label><b>${money(lineTotal)}</b></div>`}</div>`
+ }).join(''):'No products added to invoice.';
+ const t=billTotals();document.getElementById('grossSubtotal').textContent=money(t.gross);document.getElementById('lineDiscountTotal').textContent=money(t.lineDiscount);document.getElementById('billDiscountTotal').textContent=money(t.billDiscount);updateAccountSummary();
+}
+function setFixedPrice(id,checked){
+ const x=cart.find(a=>Number(a.id)===Number(id));if(!x)return;
+ x.fixedPrice=!!checked;
+ if(x.fixedPrice){x.discountPct=0;x.discountFixed=0;}
+ renderCart();
+}
+['extra','billDiscountPct','billDiscountAmt'].forEach(id=>document.getElementById(id).addEventListener('input',renderCart));
+function nextInvoiceNo(){const used=new Set(db.bills.map(b=>String(b.invoiceNo||'')));let n=1,code;do{code=String(n).padStart(2,'0');n++;}while(used.has(code));return code;}
+function outletPreviousDue(outletId){
+ const bills=db.bills.filter(b=>Number(b.outletId)===Number(outletId)).reduce((sum,b)=>sum+num(b.total),0);
+ const adjustments=db.ledger.filter(x=>Number(x.outletId)===Number(outletId)).reduce((sum,x)=>sum+num(x.amount),0);
+ return bills+adjustments;
+}
+function addLedgerEntry(outletId, direction){if(!kmRequireRole('admin'))return;
+ const amount=num(document.getElementById('ledgerAmount'+outletId).value);
+ const note=document.getElementById('ledgerNote'+outletId).value.trim();
+ if(amount<=0){alert('Enter an amount greater than zero.');return}
+ const outlet=db.outlets.find(o=>Number(o.id)===Number(outletId));
+ db.ledger.unshift({id:Date.now(),outletId:Number(outletId),outletName:outlet?.name||'',date:new Date().toISOString(),amount:direction==='add'?amount:-amount,type:direction==='add'?'Due Added':'Payment Received',note});
+ persist();alert(direction==='add'?'Amount added to due.':'Payment recorded. Due reduced.');
+}
+function outletLedgerTotal(outletId){return outletPreviousDue(outletId)}
+function updateAccountSummary(){
+ const outletId=num(document.getElementById('billOutlet').value);
+ const previous=outletId?outletPreviousDue(outletId):0;
+ const current=billTotals().final;
+ document.getElementById('previousDue').textContent=money(previous);
+ document.getElementById('totalOutstanding').textContent=money(previous+current);
+ document.getElementById('grandTotal').textContent=money(current);
+}
+function saveBill(){if(!kmRequireRole('admin'))return;
+ const outletId=num(document.getElementById('billOutlet').value);
+ if(!outletId){alert('Please select an outlet before creating an invoice.');return}
+ if(!cart.length){alert('Please add products to the invoice first.');return}
+ const t=billTotals(),add=Math.max(0,num(document.getElementById('extra').value));
+ const items=cart.map(x=>{
+  const qty=num(x.qty),price=num(x.price),fixedPrice=!!x.fixedPrice,discountPct=fixedPrice?0:Math.max(0,Math.min(100,num(x.discountPct))),discountFixed=fixedPrice?0:Math.max(0,num(x.discountFixed));
+  const lineGross=qty*price,discountAmount=fixedPrice?0:Math.min(lineGross,lineGross*discountPct/100+discountFixed*qty);
+  return {...x,qty,price,fixedPrice,discountPct,discountFixed,discountAmount,lineTotal:lineGross-discountAmount};
+ });
+ const outlet=db.outlets.find(o=>num(o.id)===outletId);
+ const previousDue=outletPreviousDue(outletId);
+ const invoiceNo=nextInvoiceNo();
+ db.bills.unshift({id:Date.now(),invoiceNo,date:new Date().toISOString(),deliveryStatus:'Pending',orderId:activeOrderId,outletId,outletName:outlet?.name||'',outletOwner:outlet?.owner||'',employee:employee.value,items,subtotal:t.gross,lineDiscount:t.lineDiscount,extra:add,billDiscountPct:num(billDiscountPct.value),billDiscountAmount:num(billDiscountAmt.value),billDiscount:t.billDiscount,total:t.final,previousDue,totalOutstanding:previousDue+t.final,note:billNote.value});
+ if(activeOrderId){const linkedOrder=db.orders.find(o=>Number(o.id)===Number(activeOrderId));if(linkedOrder){linkedOrder.status='Billed';linkedOrder.invoiceNo=invoiceNo;linkedOrder.billedAt=new Date().toISOString();kmFirestore.collection('orders').doc(String(activeOrderId)).set({status:'Billed',invoiceNo,billedAt:new Date().toISOString()},{merge:true}).catch(e=>console.error('Order status sync failed',e));}activeOrderId=null;}
+
+ cart=[];document.getElementById('extra').value='0';document.getElementById('billNote').value='';document.getElementById('billDiscountPct').value='0';document.getElementById('billDiscountAmt').value='0';
+ renderCart();persist();tab('history');alert('Invoice saved. Invoice No: '+invoiceNo);
+}
+let editingLedgerId=null;
+function ledgerDateInput(value){const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day;}
+function editLedgerEntry(id){if(!kmRequireRole('admin'))return;const entry=db.ledger.find(x=>Number(x.id)===Number(id));if(!entry){alert('Transaction not found.');return;}editingLedgerId=Number(id);render();}
+function cancelLedgerEdit(){editingLedgerId=null;render();}
+function saveLedgerEdit(id){if(!kmRequireRole('admin'))return;const entry=db.ledger.find(x=>Number(x.id)===Number(id));if(!entry){alert('Transaction not found.');return;}const amount=num(document.getElementById('ledgerEditAmount'+id).value),dateValue=document.getElementById('ledgerEditDate'+id).value,note=document.getElementById('ledgerEditNote'+id).value.trim();if(amount<=0){alert('Enter an amount greater than zero.');return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)||!Number.isFinite(new Date(dateValue+'T12:00:00').getTime())){alert('Please select a valid date.');return;}if(!confirm('Save these changes? The outlet due and gift slab progress will be recalculated.'))return;entry.amount=entry.type==='Payment Received'?-amount:amount;const parts=dateValue.split('-').map(Number);entry.date=new Date(parts[0],parts[1]-1,parts[2],12,0,0).toISOString();entry.note=note;editingLedgerId=null;persist();alert('Transaction updated. Outlet due and gift slab progress have been recalculated.');}
+function renderOutletLedger(o){if(kmCurrentRole!=='admin')return '';const entries=db.ledger.filter(x=>Number(x.outletId)===Number(o.id));return `<p><b>Current Due: ${money(outletLedgerTotal(o.id))}</b></p><details ${entries.some(x=>Number(editingLedgerId)===Number(x.id))?'open':''}><summary class="secondary" style="display:inline-block;cursor:pointer">Ledger / Add or Receive Money</summary><div style="padding:10px 0"><label>Amount (BDT)</label><input id="ledgerAmount${o.id}" type="number" min="0.01" step="0.01" placeholder="Enter amount"><label>Description (Optional)</label><input id="ledgerNote${o.id}" placeholder="e.g. Previous due / cash received"><div class="row"><button class="primary" onclick="addLedgerEntry(${o.id},'add')">+ Add Due</button><button class="secondary" onclick="addLedgerEntry(${o.id},'subtract')">− Receive Payment</button></div><h3 style="margin-top:14px">Transaction History</h3>${entries.length?entries.map(x=>Number(editingLedgerId)===Number(x.id)?`<div class="item"><b>Edit ${esc(x.type)}</b><label>Amount (BDT)</label><input id="ledgerEditAmount${x.id}" type="number" min="0.01" step="0.01" value="${Math.abs(num(x.amount))}"><label>Date</label><input id="ledgerEditDate${x.id}" type="date" value="${ledgerDateInput(x.date)}"><label>Description</label><input id="ledgerEditNote${x.id}" value="${esc(x.note||'')}" placeholder="Description (optional)"><div class="row"><button class="primary" onclick="saveLedgerEdit(${x.id})">Save Changes</button><button class="secondary" onclick="cancelLedgerEdit()">Cancel</button></div></div>`:`<div class="item">${esc(x.type)}: <b>${money(Math.abs(x.amount))}</b><br><span class="muted">${new Date(x.date).toLocaleString('en-BD')} • ${esc(x.note||'No description')}</span><br><button class="secondary" style="margin-top:7px" onclick="editLedgerEntry(${x.id})">Edit</button></div>`).join(''):'<span class="muted">No manual transactions yet.</span>'}</div></details>`;}
+function render(){
+const opts='<option value="">Select Outlet</option>'+db.outlets.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
+slabOutlet.innerHTML=opts;billOutlet.innerHTML=opts;updateBillOwner();
+outletList.innerHTML=db.outlets.length?db.outlets.map(o=>`<div class="item"><b>${esc(o.name)}</b><br>${esc(o.owner||'')} • ${esc(o.phone||'')}<br>${esc(o.address||'')}<br><span class="muted">Route: ${esc(routeLabel(o.route))}${o.enteredBy?' • Entered by: '+esc(o.enteredBy):''}</span>${renderOutletLedger(o)}</div>`).join(''):'No outlets added yet.';
+slabList.innerHTML=db.slabs.length?db.slabs.map(x=>{let o=db.outlets.find(a=>Number(a.id)===Number(x.outletId)),progress=slabSalesProgress(x),left=Math.max(0,x.target-progress),pct=x.target>0?Math.min(100,progress/x.target*100):0,now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'),status=!x.startDate||!x.endDate?'Legacy slab (dates not set)':today<x.startDate?'Upcoming':today>x.endDate?'Expired':'Active';return `<div class="item"><b>${esc(o?.name||'Outlet')}</b><p>Period: ${esc(x.startDate||'Not set')} to ${esc(x.endDate||'Not set')} • <b>${status}</b></p><p>Sales counted: ${money(progress)} • Remaining: ${money(left)}</p><p>Gift: <b>${esc(x.giftName||'Gift')}</b> • Value: <b>${money(x.gift)}</b></p><div style="height:10px;background:#e5eee7;border-radius:10px"><div style="height:10px;background:#198754;width:${pct}%"></div></div><small>${pct.toFixed(0)}% Completed ${progress>=x.target?'• Slab Completed!':''}</small><p><button class="secondary" onclick="deleteSlab(${x.id})">Delete This Slab</button></p></div>`}).join(''):'No gift slabs yet.';
+countProducts.textContent=db.products.length;countBills.textContent=db.bills.length;let today=new Date().toDateString();todaySales.textContent=money(db.bills.filter(b=>new Date(b.date).toDateString()===today).reduce((s,b)=>s+b.total,0));productList.innerHTML=db.products.length?db.products.map(p=>'<div class="item"><b>'+esc(p.name)+'</b>'+(p.series?' <span class="muted">• '+esc(p.series)+'</span>':'')+'<br><span class="muted">Selling Price: '+money(p.sell)+(p.hasMrp&&p.mrp!==null&&p.mrp!==undefined?' • MRP: '+money(p.mrp):' • MRP: Not set')+'</span>'+(kmCurrentRole==='admin'?' <button class="secondary" onclick="editProduct('+p.id+')">Edit</button> <button class="secondary" onclick="deleteProduct('+p.id+')">Delete</button>':'')+'</div>').join(''):'No products added yet.';billProduct.innerHTML='<option value="">Select Product</option>'+db.products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' — '+money(p.sell)+(p.hasMrp&&p.mrp!==null?' (MRP '+money(p.mrp)+')':'')+'</option>').join('');billList.innerHTML=db.bills.length?db.bills.map(b=>`<div class="item"><b>Invoice #${esc(b.invoiceNo||String(db.bills.length-db.bills.indexOf(b)).padStart(2,'0'))}</b> • ${esc(b.outletName||'Outlet')} • ${new Date(b.date).toLocaleString('en-BD')}<br><span class="muted">${esc(b.outletName||'No Outlet')} • ${esc(b.employee)} • ${b.items.length}item lines</span><br><b>${money(b.total)}</b> <button class="secondary" onclick="showBill(${b.id})">Details</button></div>`).join(''):'No invoices yet.';}
+function updateBillOwner(){const o=db.outlets.find(x=>String(x.id)===String(billOutlet.value));const el=document.getElementById('billOwner');if(el)el.textContent=o?(o.owner||'Proprietor name is not saved'):'Proprietor name appears after selecting an outlet'}
+billOutlet.addEventListener('change',()=>{updateBillOwner();updateAccountSummary()});
+function deleteProduct(id){if(!kmRequireRole('admin'))return;if(confirm('Delete this product?')){db.products=db.products.filter(p=>p.id!==id);persist()}}
+function showBill(id){
+let b=db.bills.find(x=>x.id===id);if(!b)return;
+const w=window.open('','_blank');
+if(!w){alert('Allow pop-ups in your browser to create the invoice PDF, then tap Details again.');return}
+const rows=b.items.map((x,i)=>{const pct=Math.max(0,Number(x.discountPct)||0),fixed=Math.max(0,Number(x.discountFixed)||0);const discountLabel=x.fixedPrice?'Fixed':[pct?`${pct}%`:'' ,fixed?'Fixed':''].filter(Boolean).join(' + ')||'0';return `<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${Number(x.qty)||0}</td><td>${money(x.price)}</td><td>${discountLabel}</td><td>${money(x.lineTotal??((Number(x.qty)||0)*(Number(x.price)||0)))}</td></tr>`}).join('');
+const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ${b.id}</title><style>body{font-family:Arial,Arial,sans-serif;color:#111;margin:24px}h1{text-align:center;margin:0;font-size:24px}.sub{text-align:center;margin:5px 0 20px;color:#555}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}th,td{border:1px solid #999;padding:8px;text-align:left}th{background:#f1f1f1}.account{display:grid;grid-template-columns:.82fr 1.18fr;gap:9px;margin:18px 0 0}.account div{border:1px solid #bbb;padding:10px;border-radius:6px}.account small{display:block;color:#555;font-size:11px}.account b{display:block;margin:4px 0;font-size:13px}.account .new{background:#f2f5f2}.account .new b{font-size:18px}.totals{margin:18px 0 0 auto;width:min(100%,330px)}.totals p{display:flex;justify-content:space-between;margin:7px 0}.grand{font-size:19px;font-weight:bold;border-top:2px solid #222;padding-top:9px}.note{margin-top:15px}.signatures{display:flex;justify-content:space-between;gap:35px;margin-top:65px;text-align:center;page-break-inside:avoid}.signatures>div{width:42%;font-size:13px}.signature-line{border-top:1px solid #222;margin-bottom:8px}.actions{text-align:center;margin:20px}.actions button{padding:10px 18px;font-size:16px}@media print{.actions{display:none}body{margin:12mm}}</style></head><body><h1>KM</h1><div class="sub">SALES INVOICE</div><div class="meta"><div><b>Outlet:</b> ${esc(b.outletName||'-')}<br><b>Proprietor:</b> ${esc(b.outletOwner||'-')}</div><div><b>Invoice No.:</b> ${esc(b.invoiceNo||String(db.bills.length-db.bills.indexOf(b)).padStart(2,'0'))}<br><b>Date:</b> ${new Date(b.date).toLocaleString('en-BD')}<br><b>Prepared By:</b> ${esc(b.employee||'-')}</div></div><table><thead><tr><th>No.</th><th>Product Name</th><th>Quantity</th><th>Unit Price</th><th>Discount</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table><div class="totals"><p><span>Subtotal</span><b>${money(b.subtotal)}</b></p><p><span>Item Discount</span><b>${money(b.lineDiscount||0)}</b></p><p><span>Additional Charge</span><b>${money(b.extra||0)}</b></p><p><span>Invoice Discount</span><b>${money(b.billDiscount||0)}</b></p><p class="grand"><span>Grand Total</span><b>${money(b.total)}</b></p></div><div class="account"><div><small>Previous Due</small><b>${money(b.previousDue||0)}</b><small>Total Outstanding</small><b>${money(b.totalOutstanding??b.total)}</b></div><div class="new"><small>New Invoice Amount</small><b>${money(b.total)}</b></div></div>${b.note?`<div class="note"><b>Note:</b> ${esc(b.note)}</div>`:''}<p style="margin-top:34px;text-align:center">Thank You</p><div class="signatures"><div><div class="signature-line"></div><b>Receiver's Signature</b></div><div><div class="signature-line"></div><b>Authorized Signature</b></div></div><div class="actions"><button onclick="kmPrintInvoice()">Save PDF / Print</button></div><script>function kmPrintInvoice(){if(window.KMAndroid&&window.KMAndroid.printInvoice){window.KMAndroid.printInvoice();}else{window.print();}}window.onload=()=>setTimeout(kmPrintInvoice,400);<\/script></body></html>`;
+w.document.open();w.document.write(html);w.document.close();
+}
+function saveSettings(){if(!kmRequireRole('admin'))return;db.shop='KM';persist();alert('Saved')}
+function backup(){if(!kmRequireRole('admin'))return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='KM-backup.json';a.click();URL.revokeObjectURL(u)}
+function restore(){if(!kmRequireRole('admin'))return;let f=restoreFile.files[0];if(!f){alert('Please select a JSON backup file first.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.products)||!Array.isArray(x.bills))throw 0;x.outlets=Array.isArray(x.outlets)?x.outlets:[];x.slabs=Array.isArray(x.slabs)?x.slabs:[];x.ledger=Array.isArray(x.ledger)?x.ledger:[];x.employees=Array.isArray(x.employees)?x.employees:[];db=x;persist();alert('Backup restored')}catch(e){alert('This is not a valid KM backup file')}};r.readAsText(f)}
+function clearData(){if(!kmRequireRole('admin'))return;if(confirm('Are you sure? All products and invoices will be deleted.')){db={products:[],bills:[],outlets:[],slabs:[],ledger:[],employees:[],shop:'KM',language:'en'};cart=[];persist()}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+let editingEmployeeId=null;
+async function saveEmployee(){if(!kmRequireRole('admin'))return;var n=empName.value.trim(),r=Number(empRoute.value),t=num(empTarget.value);if(!n){alert('Enter employee name');return}if(t<0){alert('Target cannot be negative');return}var previous=JSON.parse(JSON.stringify(db.employees));var e=editingEmployeeId?db.employees.find(x=>Number(x.id)===Number(editingEmployeeId)):db.employees.find(x=>x.name.toLowerCase()===n.toLowerCase());var profileChange=e?{oldName:e.name,newName:n,oldRoute:e.route,oldTarget:e.target,route:r,target:t}:null;if(e){e.name=n;e.route=r;e.target=t}else db.employees.push({id:Date.now(),name:n,route:r,target:t});var button=document.querySelector('#operations .card .primary');if(button){button.disabled=true;button.textContent='Saving...'}try{if(profileChange&&(profileChange.oldName!==profileChange.newName||Number(profileChange.oldRoute)!==r||Number(profileChange.oldTarget)!==t)){const matches=await kmFirestore.collection('userRoles').where('name','==',profileChange.oldName).get();const employeeProfiles=matches.docs.filter(doc=>doc.data().role==='employee');if(employeeProfiles.length!==1)throw new Error(employeeProfiles.length?'একই নামে একাধিক কর্মচারী লগইন আছে।':'কর্মচারীর userRoles প্রোফাইল পাওয়া যায়নি।');const profile=employeeProfiles[0];if(profile.data().active!==true)throw new Error('কর্মচারীর লগইন নিষ্ক্রিয়।');await profile.ref.update({name:n,route:r,target:t,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}await kmSaveSharedData();localStorage.setItem(KEY,JSON.stringify(db));editingEmployeeId=null;empName.value='';empTarget.value='';if(button){button.disabled=false;button.textContent='Save Employee'}render();renderOperations();kmSetSyncStatus('Cloud synced');alert('Employee details updated successfully.')}catch(err){db.employees=previous;render();renderOperations();kmSetSyncStatus('Employee update failed: '+(err.message||err),true);if(button){button.disabled=false;button.textContent=editingEmployeeId?'Update Employee':'Save Employee'}alert('Update could not be saved online: '+(err.message||err));}}
+function editEmployee(id){if(!kmRequireRole('admin'))return;var e=db.employees.find(x=>Number(x.id)===Number(id));if(!e)return;editingEmployeeId=e.id;empName.value=e.name;empRoute.value=String(e.route||1);empTarget.value=e.target||0;document.querySelector('#operations .card .primary').textContent='Update Employee';empName.scrollIntoView({behavior:'smooth',block:'center'});empName.focus()}
+function deleteEmployee(id){if(!kmRequireRole('admin'))return;var e=db.employees.find(x=>Number(x.id)===Number(id));if(!e)return;if(!confirm('Delete '+e.name+'? Existing invoices will remain unchanged.'))return;db.employees=db.employees.filter(x=>Number(x.id)!==Number(id));persist()}
+function setDelivery(id,v){if(!kmRequireRole('admin'))return;var b=db.bills.find(x=>Number(x.id)===Number(id));if(b){b.deliveryStatus=v;if(v==='Delivered'){b.deliveredAt=new Date().toISOString();var o=db.orders.find(x=>Number(x.id)===Number(b.orderId));if(o)o.status='Delivered';}persist()}}
+function addOrderItem(){var p=db.products.find(x=>Number(x.id)===Number(orderProduct.value)),q=num(orderQty.value);if(!p||q<=0){alert('Select a product and enter a valid quantity.');return}var old=orderCart.find(x=>Number(x.id)===Number(p.id));if(old)old.qty+=q;else orderCart.push({id:p.id,name:p.name,price:num(p.sell),qty:q,unit:p.unit||''});orderQty.value='1';renderOrderCart()}
+function renderOrderCart(){var el=document.getElementById('orderCart');if(!el)return;el.innerHTML=orderCart.length?orderCart.map(x=>'<div class="item"><b>'+esc(x.name)+'</b> • '+x.qty+' '+esc(x.unit||'')+' × '+money(x.price)+' <button class="secondary" onclick="removeOrderItem('+x.id+')">Remove</button></div>').join(''):'No products added.'}
+function removeOrderItem(id){orderCart=orderCart.filter(x=>Number(x.id)!==Number(id));renderOrderCart()}
+async function submitOrder(){if(!kmRequireRole('employee'))return;var outletId=num(orderOutlet.value),emp=orderEmployee.value;if(emp!==kmCurrentProfile?.name){alert('Your employee account name does not match this order.');return;}var employeeRecord=db.employees.find(x=>x.name===emp),assignedRoute=kmCurrentProfile?.route??employeeRecord?.route;var selectedOutlet=db.outlets.find(x=>Number(x.id)===outletId);if(!selectedOutlet||String(selectedOutlet.route)!==String(assignedRoute)){alert('You can submit orders only for outlets on your assigned route.');return;}if(!outletId||!emp||!orderCart.length){alert('Select outlet, employee and at least one product.');return}var outlet=db.outlets.find(x=>Number(x.id)===outletId),e=db.employees.find(x=>x.name===emp),uid=kmAuth.currentUser?.uid;if(!uid){alert('Please sign in again.');return}var order={id:Date.now(),orderNo:'ORD-'+Date.now(),date:new Date().toISOString(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:uid,outletId,outletName:outlet?.name||'',employee:emp,route:e?.route||outlet?.route||'None',items:orderCart.map(x=>({...x})),status:'Pending Admin Review'};try{await kmFirestore.collection('orders').doc(String(order.id)).set(order);db.orders.unshift({...order,createdAt:order.date});orderCart=[];renderOrderCart();persist();alert('Order submitted online for Admin review.');}catch(err){alert('Order could not be submitted online: '+(err.message||err));}}
+async function reviewOrder(id,status){if(!kmRequireRole('admin'))return;if(!['Approved','Rejected'].includes(status)){alert('Invalid order decision.');return;}var o=db.orders.find(x=>Number(x.id)===Number(id));if(!o||o.status!=='Pending Admin Review')return;try{await kmFirestore.collection('orders').doc(String(id)).set({status,reviewedAt:new Date().toISOString()},{merge:true});o.status=status;persist();}catch(err){alert('Could not update online order: '+(err.message||err));}}
+function prepareOrderBill(id){if(!kmRequireRole('admin'))return;var o=db.orders.find(x=>Number(x.id)===Number(id));if(!o||o.status!=='Approved')return;var outletRecord=db.outlets.find(x=>Number(x.id)===Number(o.outletId)),employeeRecord=db.employees.find(x=>x.name===o.employee);if(!outletRecord||!employeeRecord||String(outletRecord.route)!==String(o.route)||String(employeeRecord.route)!==String(o.route)){alert('Order outlet, employee and assigned route do not match. Correct the order before billing.');return;}var normalized=[];for(const item of (Array.isArray(o.items)?o.items:[])){var p=db.products.find(x=>Number(x.id)===Number(item.id)),qty=num(item.qty);if(!p||qty<=0){alert('This order contains a product that no longer exists or has an invalid quantity. Review the order before billing.');return;}normalized.push({id:p.id,name:p.name,price:num(p.sell),qty,unit:p.unit||'',discountPct:0,discountFixed:0,fixedPrice:!!p.fixedPrice});}if(!normalized.length){alert('This order has no valid products.');return;}activeOrderId=o.id;billOutlet.value=String(o.outletId);updateBillOwner();cart=normalized;if([...employee.options].some(x=>x.value===o.employee))employee.value=o.employee;renderCart();tab('invoice');alert('Order loaded using current KM product prices. Admin can review and save the invoice.')}
+async function markDelivered(id){if(!['admin','employee'].includes(kmCurrentRole)){alert('Please sign in to KM.');return;}var b=db.bills.find(x=>Number(x.id)===Number(id));if(!b)return;if(!confirm('Confirm that this delivery has been completed?'))return;if(kmCurrentRole==='employee'){if(!kmCurrentProfile?.name||b.employee!==kmCurrentProfile.name){alert('This delivery is not assigned to your employee account.');return;}const uid=kmAuth.currentUser?.uid;try{await kmFirestore.collection('deliveryConfirmations').doc(String(id)+'_'+uid).set({billId:String(id),invoiceNo:b.invoiceNo||'',employee:b.employee,createdBy:uid,createdAt:new Date().toISOString(),status:'Delivered'});alert('Delivery confirmation sent to Admin.');}catch(err){alert('Could not send delivery confirmation: '+(err.message||err));}return;}if(!kmRequireRole('admin'))return;b.deliveryStatus='Delivered';b.deliveredAt=new Date().toISOString();b.deliveryApprovedBy='Admin';var o=db.orders.find(x=>Number(x.id)===Number(b.orderId));if(o)o.status='Delivered';persist();alert('Delivery marked Delivered & Approved.')}
+function renderOrders(){var oe=document.getElementById('orderEmployee'),oo=document.getElementById('orderOutlet'),op=document.getElementById('orderProduct');if(oe)oe.innerHTML=kmCurrentRole==='employee'?'<option>'+esc(kmCurrentProfile?.name||'')+'</option>':'<option value="">Select Employee</option>'+db.employees.map(e=>'<option>'+esc(e.name)+'</option>').join('');var employeeRecord=db.employees.find(e=>e.name===kmCurrentProfile?.name);var allowedRoute=kmCurrentProfile?.route??employeeRecord?.route;var visibleOutlets=kmCurrentRole==='employee'?db.outlets.filter(o=>String(o.route)===String(allowedRoute)):db.outlets;if(oo)oo.innerHTML='<option value="">Select Outlet</option>'+visibleOutlets.map(o=>'<option value="'+o.id+'">'+esc(o.name)+'</option>').join('');if(op)op.innerHTML='<option value="">Select Product</option>'+db.products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' — '+money(p.sell)+'</option>').join('');var list=document.getElementById('orderList');if(list)list.innerHTML=db.orders.length?db.orders.map(o=>'<div class="item"><b>'+esc(o.orderNo)+' • '+esc(o.outletName)+'</b><br>Employee: '+esc(o.employee)+' • Route: '+esc(routeLabel(o.route))+'<br>'+o.items.map(x=>esc(x.name)+' × '+x.qty).join(', ')+'<br><b>Status: '+esc(o.status)+'</b>'+(o.invoiceNo?'<br>Invoice: '+esc(o.invoiceNo):'')+(o.status==='Pending Admin Review'?'<p><button class="secondary" onclick="reviewOrder('+o.id+',\'Approved\')">Approve</button> <button class="secondary" onclick="reviewOrder('+o.id+',\'Rejected\')">Reject</button></p>':'')+(o.status==='Approved'?'<p><button class="primary" onclick="prepareOrderBill('+o.id+')">Create Bill</button></p>':'')+'</div>').join(''):'No orders submitted yet.';var tasks=document.getElementById('employeeDeliveryTasks');if(tasks){var pending=db.bills.filter(b=>b.deliveryStatus!=='Delivered'&&(kmCurrentRole!=='employee'||b.employee===kmCurrentProfile?.name));tasks.innerHTML=pending.length?pending.map(b=>'<div class="item"><b>'+esc(b.invoiceNo)+' • '+esc(b.outletName)+'</b><br>Assigned employee: '+esc(b.employee||'Not set')+'<br>Delivery: '+esc(b.deliveryStatus||'Pending')+'<p><button class="primary" onclick="markDelivered('+b.id+')">Delivered &amp; Approved</button></p></div>').join(''):'No pending deliveries.';}renderOrderCart()}
+function setLanguage(v){db.language=v;localStorage.setItem(KEY,JSON.stringify(db));applyLanguage()}
+function applyLanguage(){var l=db.language||'en';document.documentElement.lang=l;var x=document.getElementById('languageSelect');if(x)x.value=l}
+function renderOperations(){var a=document.getElementById('employeeStats');if(!a)return;var by=document.getElementById('outEnteredBy');if(by)by.innerHTML='<option value="">Select Employee / Admin</option><option value="Admin">Admin</option>'+db.employees.map(e=>'<option value="'+esc(e.name)+'">'+esc(e.name)+'</option>').join('');employee.innerHTML='<option>Admin</option>'+db.employees.map(e=>'<option>'+esc(e.name)+'</option>').join('');a.innerHTML=db.employees.map(e=>{var d=new Date(),v=db.bills.filter(b=>b.employee===e.name&&new Date(b.date).getMonth()===d.getMonth()&&new Date(b.date).getFullYear()===d.getFullYear()).reduce((s,b)=>s+num(b.total),0),p=e.target?Math.min(100,v/e.target*100):0;return '<div class="item"><b>'+esc(e.name)+'</b> • Route '+e.route+'<p>Target '+money(e.target||0)+' • Sales '+money(v)+'</p><div class="progress-track"><div class="progress-fill" style="width:'+p+'%"></div></div><small>'+p.toFixed(1)+'% achieved • Remaining '+money(Math.max(0,(e.target||0)-v))+'</small><p><button class="secondary" onclick="editEmployee('+e.id+')">Edit</button> <button class="secondary" onclick="deleteEmployee('+e.id+')">Delete</button></p></div>'}).join('')||'No employees added. Admin can add employees whenever required.';routeStats.innerHTML=[1,2,3,4,5,6].map(n=>{var o=db.outlets.filter(x=>String(x.route)===String(n)),ids=o.map(x=>Number(x.id)),v=db.bills.filter(b=>ids.includes(Number(b.outletId))).reduce((s,b)=>s+num(b.total),0);return '<div class="item"><b>Route '+n+'</b> • '+o.length+' outlets • '+money(v)+' sales</div>'}).join('')+'<div class="item"><b>None</b> • '+db.outlets.filter(x=>!x.route||x.route==='None').length+' outlets</div><div class="item"><b>Other</b> • '+db.outlets.filter(x=>String(x.route||'').startsWith('Other')).length+' outlets</div>';deliveryList.innerHTML=db.bills.map(b=>'<div class="item"><b>'+esc(b.invoiceNo)+' • '+esc(b.outletName)+'</b><br>'+money(b.total)+'<br>Delivery: <b>'+esc(b.deliveryStatus||'Pending')+'</b>'+(b.deliveryStatus!=='Delivered'?'<p><button class="primary" onclick="markDelivered('+b.id+')">Delivered &amp; Approved</button></p>':'<small class="muted">Completed '+(b.deliveredAt?new Date(b.deliveredAt).toLocaleString('en-BD'):'')+'</small>')+'</div>').join('')||'No invoices yet';renderOrders()}
+
+let kmCurrentProfile=null,kmApplyingRemote=false,kmUnsubs=[];
+async function kmSaveSharedData(){if(!kmFirestore||kmCurrentRole!=='admin'||kmApplyingRemote)return;const safeBills=db.bills.map(b=>({id:b.id,invoiceNo:b.invoiceNo||'',date:b.date||'',outletId:b.outletId,outletName:b.outletName||'',employee:b.employee||'',deliveryStatus:b.deliveryStatus||'Pending',orderId:b.orderId||null,deliveredAt:b.deliveredAt||null}));const deliveryAssignments={};db.bills.forEach(b=>{if(b.deliveryStatus!=='Delivered'&&b.employee)deliveryAssignments[String(b.id)]=b.employee;});const shared={outlets:db.outlets,products:db.products,employees:db.employees.map(e=>({id:e.id,name:e.name,route:e.route,target:e.target})),bills:safeBills,deliveryAssignments,shop:'KM',language:db.language||'en'};const routes=[...new Set([...db.outlets.map(o=>o.route),...db.employees.map(e=>e.route)].filter(v=>v!==undefined&&v!==null&&String(v)!==''))];const routeWrites=routes.map(route=>{const routeEmployees=db.employees.filter(e=>String(e.route)===String(route));const names=new Set(routeEmployees.map(e=>e.name));const routeBills=safeBills.filter(b=>names.has(b.employee));const assignments={};routeBills.forEach(b=>{if(b.deliveryStatus!=='Delivered'&&b.employee)assignments[String(b.id)]=b.employee;});const routePayload={route,outlets:db.outlets.filter(o=>String(o.route)===String(route)),products:db.products,employees:routeEmployees,bills:routeBills,deliveryAssignments:assignments,shop:'KM',language:db.language||'en'};return kmFirestore.collection('employeeData').doc(String(route)).set({route,payload:routePayload,updatedAt:new Date().toISOString()});});await Promise.all([kmFirestore.collection('appData').doc('main').set({payload:db,updatedAt:new Date().toISOString()}),kmFirestore.collection('appData').doc('shared').set({payload:shared,updatedAt:new Date().toISOString()}),...routeWrites]);}
+function kmStopListeners(){kmUnsubs.forEach(fn=>{try{fn()}catch(e){}});kmUnsubs=[];}
+async function kmLoadSharedData(user,roleData){kmApplyingRemote=true;try{if(roleData.role==='admin'){const ref=kmFirestore.collection('appData').doc('main');const snap=await ref.get();if(snap.exists&&snap.data().payload)db=snap.data().payload;else{const safeBills=db.bills.map(b=>({id:b.id,invoiceNo:b.invoiceNo||'',date:b.date||'',outletId:b.outletId,outletName:b.outletName||'',employee:b.employee||'',deliveryStatus:b.deliveryStatus||'Pending',orderId:b.orderId||null,deliveredAt:b.deliveredAt||null}));const deliveryAssignments={};db.bills.forEach(b=>{if(b.deliveryStatus!=='Delivered'&&b.employee)deliveryAssignments[String(b.id)]=b.employee;});const shared={outlets:db.outlets,products:db.products,employees:db.employees.map(e=>({id:e.id,name:e.name,route:e.route,target:e.target})),bills:safeBills,deliveryAssignments,shop:'KM',language:db.language||'en'};await Promise.all([ref.set({payload:db,updatedAt:new Date().toISOString()}),kmFirestore.collection('appData').doc('shared').set({payload:shared,updatedAt:new Date().toISOString()})]);}}else{const empRoute=roleData.route;if(empRoute===undefined||empRoute===null||String(empRoute)==='')throw new Error('Your KM employee profile has no assigned route. Ask Admin to set your route.');const snap=await kmFirestore.collection('employeeData').doc(String(empRoute)).get();if(!snap.exists||!snap.data().payload)throw new Error('Admin has not published data for your assigned route yet.');const p=snap.data().payload;db.outlets=Array.isArray(p.outlets)?p.outlets:[];db.products=Array.isArray(p.products)?p.products:[];db.employees=Array.isArray(p.employees)?p.employees:[];db.bills=Array.isArray(p.bills)?p.bills.filter(b=>b.employee===roleData.name):[];db.orders=[];db.slabs=[];db.ledger=[];db.shop='KM';db.language=p.language||'en';}db.outlets=Array.isArray(db.outlets)?db.outlets:[];db.products=Array.isArray(db.products)?db.products:[];db.bills=Array.isArray(db.bills)?db.bills:[];db.orders=Array.isArray(db.orders)?db.orders:[];db.employees=Array.isArray(db.employees)?db.employees:[];db.slabs=Array.isArray(db.slabs)?db.slabs:[];db.ledger=Array.isArray(db.ledger)?db.ledger:[];localStorage.setItem(KEY,JSON.stringify(db));render();renderOperations();renderCart();updateAccountSummary();applyLanguage();}finally{kmApplyingRemote=false;}
+if(roleData.role==='admin'){await kmSaveSharedData();kmSetSyncStatus('Cloud synced');}else{kmSetSyncStatus('Cloud connected');}
+if(roleData.role==='admin'){kmUnsubs.push(kmFirestore.collection('orders').onSnapshot(q=>{const cloud=q.docs.map(d=>d.data());if(cloud.length){const byId=new Map(db.orders.map(o=>[String(o.id),o]));cloud.forEach(o=>byId.set(String(o.id),o));db.orders=[...byId.values()].sort((a,b)=>new Date(b.date)-new Date(a.date));kmApplyingRemote=true;localStorage.setItem(KEY,JSON.stringify(db));renderOrders();kmApplyingRemote=false;}}));kmUnsubs.push(kmFirestore.collection('deliveryConfirmations').onSnapshot(q=>{let changed=false;q.docs.forEach(d=>{const c=d.data(),b=db.bills.find(x=>Number(x.id)===Number(c.billId));if(b&&b.deliveryStatus!=='Delivered'){b.deliveryStatus='Delivered';b.deliveredAt=c.createdAt||new Date().toISOString();b.deliveryApprovedBy=c.employee||'Employee';const o=db.orders.find(x=>Number(x.id)===Number(b.orderId));if(o)o.status='Delivered';changed=true;}});if(changed)persist();}));}
+if(roleData.role==='employee'){kmUnsubs.push(kmFirestore.collection('employeeData').doc(String(roleData.route)).onSnapshot(snap=>{if(!snap.exists||!snap.data().payload)return;const p=snap.data().payload;db.outlets=Array.isArray(p.outlets)?p.outlets:[];db.products=Array.isArray(p.products)?p.products:[];db.employees=Array.isArray(p.employees)?p.employees:[];db.bills=(Array.isArray(p.bills)?p.bills:[]).filter(b=>b.employee===roleData.name);localStorage.setItem(KEY,JSON.stringify(db));render();renderOperations();renderCart();updateAccountSummary();applyLanguage();}));kmUnsubs.push(kmFirestore.collection('orders').where('createdBy','==',user.uid).onSnapshot(q=>{const mine=q.docs.map(d=>d.data());const others=db.orders.filter(o=>o.createdBy!==user.uid);db.orders=[...mine,...others];localStorage.setItem(KEY,JSON.stringify(db));renderOrders();}));}
+}
+const kmFirebaseConfig={apiKey:"AIzaSyAYv3-rtCaCuZPD0jK-jeYwA_3Ys7Ittyc",authDomain:"km-wholesale-7dbb4.firebaseapp.com",projectId:"km-wholesale-7dbb4",storageBucket:"km-wholesale-7dbb4.firebasestorage.app",messagingSenderId:"1002111574436",appId:"1:1002111574436:web:16e7b339a9da923ea3e131"};
+let kmAuth=null,kmFirestore=null,kmCurrentRole=null;
+render();renderOperations();renderCart();updateAccountSummary();applyLanguage();
+function kmRequireRole(role){if(kmCurrentRole!==role){alert(role==='admin'?'Admin access required.':'Employee access required.');return false;}return true;}
+function kmShowMessage(message){const el=document.getElementById('kmAuthMessage');if(el)el.textContent=message;}
+async function kmSignIn(){const email=document.getElementById('kmLoginEmail').value.trim(),password=document.getElementById('kmLoginPassword').value;if(!email||!password){kmShowMessage('Enter your email and password.');return;}const b=document.getElementById('kmLoginButton');b.disabled=true;b.textContent='Signing in...';try{await kmAuth.signInWithEmailAndPassword(email,password);}catch(e){kmShowMessage(e.code==='auth/invalid-credential'?'Email or password is incorrect.':e.message||'Sign in failed.');}finally{b.disabled=false;b.textContent='Sign In';}}
+async function kmHandleAuth(user){kmStopListeners();if(!user){kmCurrentRole=null;kmCurrentProfile=null;document.querySelectorAll('[hidden]').forEach(x=>{if(x.matches('nav button,.home-shortcuts button,.panel'))x.hidden=false;});document.body.classList.add('auth-locked');document.getElementById('kmAuthGate').hidden=false;document.getElementById('kmAccountBar').hidden=true;return;}try{const snap=await kmFirestore.collection('userRoles').doc(user.uid).get();const profile=snap.exists?snap.data():{};if(!snap.exists||profile.active!==true||!['admin','employee'].includes(profile.role)){const roleValue=profile.role===undefined?'missing':String(profile.role);const activeValue=profile.active===undefined?'missing':String(profile.active);const detail=!snap.exists?'userRoles document not found':`role=${roleValue}; active=${activeValue}`;await kmAuth.signOut();kmShowMessage('KM access check failed: '+detail+'. Required: role=admin or employee, active=true (Boolean).');return;}kmCurrentProfile=profile;kmCurrentRole=kmCurrentProfile.role;await kmLoadSharedData(user,kmCurrentProfile);document.body.classList.remove('auth-locked');document.getElementById('kmAuthGate').hidden=true;document.getElementById('kmAccountBar').hidden=false;document.getElementById('kmAccountLabel').textContent=(user.email||'KM user')+' • '+kmCurrentRole.toUpperCase();kmSetSyncStatus('Cloud connected');document.querySelectorAll('nav button,.home-shortcuts button').forEach(x=>x.hidden=false);document.querySelectorAll('.panel').forEach(x=>x.hidden=false);if(kmCurrentRole==='employee'){document.querySelectorAll('nav button').forEach(x=>{if(!['home','outlets','orders','operations','products','slabs'].includes(x.dataset.tab))x.hidden=true;});document.querySelectorAll('.home-shortcuts button').forEach(x=>{if(!/outlets|orders|operations|products|slabs/.test(x.getAttribute('onclick')||''))x.hidden=true;});['invoice','history','settings'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});const productForm=document.getElementById('productAdminForm');if(productForm)productForm.hidden=true;const slabForm=document.querySelector('#slabs .card');if(slabForm)slabForm.hidden=true;tab('home');}}catch(e){console.error(e);await kmAuth.signOut();kmShowMessage('Could not load KM data. Check Firestore rules and connection. '+(e.message||''));}}
+try{if(!firebase.apps.length)firebase.initializeApp(kmFirebaseConfig);kmAuth=firebase.auth();kmFirestore=firebase.firestore();document.getElementById('kmLoginButton').addEventListener('click',kmSignIn);document.getElementById('kmLoginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')kmSignIn()});document.getElementById('kmLogoutButton').addEventListener('click',()=>kmAuth.signOut());kmAuth.onAuthStateChanged(kmHandleAuth);}catch(e){kmShowMessage('Firebase could not start: '+e.message);}
+</script>
+</body></html>
