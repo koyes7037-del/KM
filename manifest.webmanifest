@@ -1,6 +1,6 @@
 {
-  "name": "Valuation",
-  "short_name": "Valuation",
+  "name": "KM",
+  "short_name": "KM",
   "start_url": "./km-pwa.html",
   "scope": "./",
   "display": "standalone",
