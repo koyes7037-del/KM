@@ -1,11 +1,11 @@
-name: Deploy Employee and Profile Sync Functions
+name: Deploy Firestore Employee Profile Rules
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "functions/**"
+      - "firestore.rules"
       - "firebase.json"
       - ".github/workflows/deploy-employee-login.yml"
 
@@ -32,8 +32,5 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
-      - name: Install function dependencies
-        run: npm --prefix functions install
-
-      - name: Deploy Employee login and profile sync functions
-        run: firebase deploy --only functions:employeeIdLogin,functions:syncEmployeeProfile --project km-wholesale-7dbb4 --non-interactive
+      - name: Deploy Firestore security rules only
+        run: firebase deploy --only firestore:rules --project km-wholesale-7dbb4 --non-interactive
