@@ -1,5 +1,5 @@
-const CACHE = "km-pwa-v3";
-const FILES = ["./", "./km-pwa.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "km-pwa-v4";
+const FILES = ["./", "./index.html", "./km-pwa.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
   self.skipWaiting();
